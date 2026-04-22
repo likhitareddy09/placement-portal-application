@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Notifications{% endblock %}
+{% block content %}
+<div class="app-layout">
+    <aside class="sidebar">
+        <div class="sidebar-label">Student</div>
+        <div class="sidebar-section">
+            <a href="{{ url_for('student_dashboard') }}" class="sidebar-link"><span class="icon">🏠</span> Dashboard</a>
+            <a href="{{ url_for('student_profile') }}" class="sidebar-link"><span class="icon">👤</span> My Profile</a>
+            <a href="{{ url_for('student_notifications') }}" class="sidebar-link active"><span class="icon">🔔</span> Notifications</a>
+        </div>
+    </aside>
+    <main class="main-content">
+        <div class="page-title">Notifications</div>
+        <div class="page-subtitle">Updates on your placement applications</div>
+        {% if notifs %}
+            {% for n in notifs %}
+            <div class="card mb-2" style="border-left: 3px solid {% if 'selected' in n.message %}#10b981{% elif 'shortlisted' in n.message %}#1d4ed8{% elif 'interview' in n.message %}#f59e0b{% else %}#ef4444{% endif %};">
+                <div class="card-body" style="padding:16px 20px;">
+                    <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;">
+                        <div style="font-size:0.9rem;color:var(--text);">{{ n.message }}</div>
+                        <div style="font-size:0.75rem;color:var(--text-3);white-space:nowrap;">{{ n.created_at }}</div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        {% else %}
+            <div class="card"><div class="empty-state"><div class="icon">🔔</div><p>No notifications yet. Apply to drives to get status updates!</p></div></div>
+        {% endif %}
+    </main>
+</div>
+{% endblock %}

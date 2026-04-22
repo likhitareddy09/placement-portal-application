@@ -1,0 +1,104 @@
+{% extends "base.html" %}
+{% block title %}Company Dashboard{% endblock %}
+{% block content %}
+<div class="app-layout">
+    <aside class="sidebar">
+        <div class="sidebar-label">Company</div>
+        <div class="sidebar-section">
+            <a href="{{ url_for('company_dashboard') }}" class="sidebar-link active"><span class="icon">📊</span> Dashboard</a>
+            <a href="{{ url_for('create_drive') }}" class="sidebar-link"><span class="icon">➕</span> New Drive</a>
+        </div>
+    </aside>
+    <main class="main-content">
+        <div style="display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:28px;flex-wrap:wrap;gap:12px;">
+            <div>
+                <div class="page-title">{{ company.company_name }}</div>
+                <div class="page-subtitle">{{ company.industry or 'Technology' }} · {{ company.hr_email }}</div>
+            </div>
+            <a href="{{ url_for('create_drive') }}" class="btn btn-primary" style="padding:9px 20px;">+ New Drive</a>
+        </div>
+
+        <div class="row g-3 mb-4">
+            <div class="col-md-3 col-6">
+                <div class="stat-card" style="--accent-color:#1d4ed8;">
+                    <div class="stat-icon" style="background:#eff6ff;">📋</div>
+                    <div class="stat-number">{{ drives|length }}</div>
+                    <div class="stat-label">Total Drives</div>
+                </div>
+            </div>
+            <div class="col-md-3 col-6">
+                <div class="stat-card" style="--accent-color:#10b981;">
+                    <div class="stat-icon" style="background:#d1fae5;">✅</div>
+                    <div class="stat-number">{{ drives|selectattr('status','equalto','approved')|list|length }}</div>
+                    <div class="stat-label">Active Drives</div>
+                </div>
+            </div>
+            <div class="col-md-3 col-6">
+                <div class="stat-card" style="--accent-color:#f59e0b;">
+                    <div class="stat-icon" style="background:#fef3c7;">⏳</div>
+                    <div class="stat-number">{{ drives|selectattr('status','equalto','pending')|list|length }}</div>
+                    <div class="stat-label">Pending Approval</div>
+                </div>
+            </div>
+            <div class="col-md-3 col-6">
+                <div class="stat-card" style="--accent-color:#06b6d4;">
+                    <div class="stat-icon" style="background:#ecfeff;">👥</div>
+                    <div class="stat-number">{{ drives|sum(attribute='applicant_count') }}</div>
+                    <div class="stat-label">Total Applicants</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="section-header">
+            <div class="section-title">Your Placement Drives</div>
+        </div>
+
+        {% if drives %}
+        <div class="row g-3">
+            {% for d in drives %}
+            <div class="col-md-6">
+                <div class="drive-card">
+                    <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px;">
+                        <div>
+                            <div class="drive-card company">Drive #{{ d.id }}</div>
+                            <div class="drive-card title">{{ d.job_title }}</div>
+                        </div>
+                        {% if d.status == 'approved' %}<span class="status-pill s-approved">Live</span>
+                        {% elif d.status == 'pending' %}<span class="status-pill s-pending">Pending</span>
+                        {% elif d.status == 'closed' %}<span class="status-pill s-closed">Closed</span>
+                        {% else %}<span class="status-pill s-rejected">Rejected</span>{% endif %}
+                    </div>
+                    <div class="drive-meta">
+                        <span><span class="meta-icon">📍</span>{{ d.location or 'Remote' }}</span>
+                        <span><span class="meta-icon">💰</span>{{ d.ctc or 'Not specified' }}</span>
+                        <span><span class="meta-icon">📅</span>{{ d.deadline }}</span>
+                    </div>
+                    {% if d.required_skills %}
+                    <div style="margin:10px 0;">
+                        {% for sk in d.required_skills.split(',')[:5] %}<span class="skill-tag">{{ sk }}</span>{% endfor %}
+                    </div>
+                    {% endif %}
+                    <div style="display:flex;gap:8px;align-items:center;margin-top:14px;padding-top:14px;border-top:1px solid var(--border);">
+                        <a href="{{ url_for('drive_applications', did=d.id) }}" class="btn btn-sm btn-primary">
+                            👥 {{ d.applicant_count }} Applicant{{ 's' if d.applicant_count != 1 }}
+                        </a>
+                        <a href="{{ url_for('edit_drive', did=d.id) }}" class="btn btn-sm" style="border:1px solid var(--border);color:var(--text-2);">Edit</a>
+                        {% if d.status == 'approved' %}
+                        <form method="POST" action="{{ url_for('close_drive', did=d.id) }}">
+                            <button class="btn btn-sm" style="border:1px solid var(--border);color:var(--text-2);">Close</button>
+                        </form>
+                        {% endif %}
+                        <form method="POST" action="{{ url_for('delete_drive', did=d.id) }}" onsubmit="return confirm('Delete this drive?')" style="margin-left:auto;">
+                            <button class="btn btn-sm" style="background:#fee2e2;color:#991b1b;border:none;">Delete</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="card"><div class="empty-state"><div class="icon">📋</div><p>No drives yet. <a href="{{ url_for('create_drive') }}" style="color:var(--blue);font-weight:600;">Create your first drive →</a></p></div></div>
+        {% endif %}
+    </main>
+</div>
+{% endblock %}

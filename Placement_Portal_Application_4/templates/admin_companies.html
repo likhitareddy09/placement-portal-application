@@ -1,0 +1,127 @@
+{% extends "base.html" %}
+{% block title %}Companies{% endblock %}
+{% block content %}
+<div class="app-layout">
+  <aside class="sidebar">
+    <div class="sidebar-label">Overview</div>
+    <div class="sidebar-section">
+      <a href="{{ url_for('admin_dashboard') }}" class="sidebar-link"><span class="icon">📊</span> Dashboard</a>
+      <a href="{{ url_for('admin_companies') }}" class="sidebar-link active"><span class="icon">🏢</span> Companies</a>
+      <a href="{{ url_for('admin_students') }}" class="sidebar-link"><span class="icon">🎓</span> Students</a>
+    </div>
+    <div class="sidebar-label">Placements</div>
+    <div class="sidebar-section">
+      <a href="{{ url_for('admin_positions') }}" class="sidebar-link"><span class="icon">💼</span> Job Positions</a>
+      <a href="{{ url_for('admin_applications') }}" class="sidebar-link"><span class="icon">📄</span> Applications</a>
+      <a href="{{ url_for('admin_placements') }}" class="sidebar-link"><span class="icon">🎉</span> Placements</a>
+    </div>
+  </aside>
+  <main class="main-content">
+    <div class="page-title">Companies</div>
+    <div class="page-subtitle">Approve registrations, manage access, search by name or industry</div>
+
+    <!-- Search bar -->
+    <form method="GET" style="margin-bottom:20px;display:flex;gap:8px;max-width:480px;">
+      <div class="search-wrap" style="flex:1;">
+        <input type="text" name="q" value="{{ q }}" class="form-control"
+               placeholder="Search by company name or industry...">
+      </div>
+      <button class="btn btn-primary" type="submit">Search</button>
+      {% if q %}
+      <a href="{{ url_for('admin_companies') }}" class="btn" style="border:1px solid var(--border);color:var(--text-2);">Clear</a>
+      {% endif %}
+    </form>
+
+    <!-- Filter tabs -->
+    {% set filter = request.args.get('filter','all') %}
+    <div style="display:flex;gap:6px;margin-bottom:16px;flex-wrap:wrap;">
+      {% for f, label in [('all','All'),('pending','Pending'),('approved','Approved'),('rejected','Rejected'),('blacklisted','Blacklisted')] %}
+      <a href="{{ url_for('admin_companies', q=q, filter=f) }}"
+         style="padding:5px 14px;border-radius:20px;font-size:0.8rem;font-weight:600;text-decoration:none;
+                {% if filter == f %}background:var(--blue);color:#fff;{% else %}background:var(--surface);border:1px solid var(--border);color:var(--text-2);{% endif %}">
+        {{ label }}
+      </a>
+      {% endfor %}
+    </div>
+
+    <div class="card" style="overflow:hidden;">
+      <div class="table-responsive">
+        <table class="table mb-0">
+          <thead>
+            <tr>
+              <th>ID</th><th>Company</th><th>Industry</th>
+              <th>HR Contact</th><th>Registered</th>
+              <th>Status</th><th>Active</th><th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+          {% for c in companies %}
+          {% if filter == 'all'
+              or (filter == 'pending'     and c.approval_status == 'pending')
+              or (filter == 'approved'    and c.approval_status == 'approved')
+              or (filter == 'rejected'    and c.approval_status == 'rejected')
+              or (filter == 'blacklisted' and c.is_active == 0) %}
+          <tr>
+            <td style="color:var(--text-3);font-size:0.75rem;">#{{ c.id }}</td>
+            <td>
+              <div style="font-weight:600;">{{ c.company_name }}</div>
+              <div style="font-size:0.75rem;color:var(--text-3);">{{ c.hr_email }}</div>
+            </td>
+            <td>{{ c.industry or '—' }}</td>
+            <td>{{ c.hr_contact or '—' }}</td>
+            <td style="font-size:0.78rem;color:var(--text-3);">{{ c.created_at[:10] if c.created_at else '—' }}</td>
+            <td>
+              {% if c.approval_status == 'approved' %}<span class="status-pill s-approved">Approved</span>
+              {% elif c.approval_status == 'pending' %}<span class="status-pill s-pending">Pending</span>
+              {% else %}<span class="status-pill s-rejected">Rejected</span>{% endif %}
+            </td>
+            <td>
+              {% if c.is_active %}<span class="status-pill s-approved">Active</span>
+              {% else %}<span class="status-pill s-rejected">Blocked</span>{% endif %}
+            </td>
+            <td>
+              <div style="display:flex;gap:5px;flex-wrap:wrap;">
+                {% if c.approval_status == 'pending' %}
+                  <form method="POST" action="{{ url_for('admin_company_action', cid=c.id) }}">
+                    <input type="hidden" name="action" value="approve">
+                    <button class="btn btn-xs btn-primary">✓ Approve</button>
+                  </form>
+                  <form method="POST" action="{{ url_for('admin_company_action', cid=c.id) }}">
+                    <input type="hidden" name="action" value="reject">
+                    <button class="btn btn-xs" style="background:#fee2e2;color:#991b1b;border:none;">✕ Reject</button>
+                  </form>
+                {% endif %}
+                {% if c.is_active %}
+                  <form method="POST" action="{{ url_for('admin_company_action', cid=c.id) }}">
+                    <input type="hidden" name="action" value="blacklist">
+                    <button class="btn btn-xs" style="background:#fef3c7;color:#92400e;border:none;">Block</button>
+                  </form>
+                {% else %}
+                  <form method="POST" action="{{ url_for('admin_company_action', cid=c.id) }}">
+                    <input type="hidden" name="action" value="activate">
+                    <button class="btn btn-xs" style="background:#d1fae5;color:#065f46;border:none;">Activate</button>
+                  </form>
+                {% endif %}
+                <form method="POST" action="{{ url_for('admin_company_action', cid=c.id) }}"
+                      onsubmit="return confirm('Delete {{ c.company_name }}? This cannot be undone.')">
+                  <input type="hidden" name="action" value="delete">
+                  <button class="btn btn-xs" style="background:#fee2e2;color:#991b1b;border:none;">Delete</button>
+                </form>
+              </div>
+            </td>
+          </tr>
+          {% endif %}
+          {% else %}
+          <tr><td colspan="8">
+            <div class="empty-state"><div class="icon">🏢</div>
+              <p>{% if q %}No companies matching "{{ q }}".{% else %}No companies found.{% endif %}</p>
+            </div>
+          </td></tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+</div>
+{% endblock %}

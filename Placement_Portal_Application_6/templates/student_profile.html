@@ -1,0 +1,108 @@
+{% extends "base.html" %}
+{% block title %}My Profile{% endblock %}
+{% block content %}
+<div class="app-layout">
+  <aside class="sidebar">
+    <div class="sidebar-label">Student</div>
+    <div class="sidebar-section">
+      <a href="{{ url_for('student_dashboard') }}" class="sidebar-link"><span class="icon">🏠</span> Dashboard</a>
+      <a href="{{ url_for('student_profile') }}" class="sidebar-link active"><span class="icon">👤</span> My Profile</a>
+      <a href="{{ url_for('student_notifications') }}" class="sidebar-link"><span class="icon">🔔</span> Notifications</a>
+    </div>
+  </aside>
+  <main class="main-content">
+    <div class="page-title">My Profile</div>
+    <div class="page-subtitle">Keep your profile complete for better visibility to companies</div>
+    <div class="row"><div class="col-md-8">
+      <div class="card"><div class="card-body" style="padding:28px;">
+        <form method="POST" enctype="multipart/form-data">
+
+          <div style="font-size:0.72rem;font-weight:700;color:var(--text-3);text-transform:uppercase;letter-spacing:0.8px;margin-bottom:12px;">Personal Info</div>
+          <div class="row g-3 mb-4">
+            <div class="col-md-6">
+              <label class="form-label">Full Name *</label>
+              <input type="text" name="name" class="form-control" required value="{{ student.name }}">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Email *</label>
+              <input type="email" name="email" class="form-control" required value="{{ student.email or '' }}">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Phone</label>
+              <input type="text" name="phone" class="form-control" value="{{ student.phone or '' }}" placeholder="10-digit number">
+            </div>
+          </div>
+
+          <div style="font-size:0.72rem;font-weight:700;color:var(--text-3);text-transform:uppercase;letter-spacing:0.8px;margin-bottom:12px;">Education</div>
+          <div class="row g-3 mb-4">
+            <div class="col-md-5">
+              <label class="form-label">Branch / Department</label>
+              <select name="branch" class="form-select">
+                {% for b in ['Computer Science','Information Technology','Electronics & Communication',
+                             'Mechanical Engineering','Civil Engineering','Electrical Engineering',
+                             'Data Science','AI & ML'] %}
+                  <option {% if student.branch == b %}selected{% endif %}>{{ b }}</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="col-md-3">
+              <label class="form-label">CGPA</label>
+              <input type="number" name="cgpa" step="0.01" min="0" max="10"
+                     class="form-control" value="{{ student.cgpa or '' }}" placeholder="e.g. 8.5">
+            </div>
+            <div class="col-md-4">
+              <label class="form-label">Graduation Year</label>
+              <select name="graduation_year" class="form-select">
+                <option value="">Select year</option>
+                {% for yr in range(2024, 2030) %}
+                  <option value="{{ yr }}" {% if student.graduation_year == yr %}selected{% endif %}>{{ yr }}</option>
+                {% endfor %}
+              </select>
+            </div>
+          </div>
+
+          <div style="font-size:0.72rem;font-weight:700;color:var(--text-3);text-transform:uppercase;letter-spacing:0.8px;margin-bottom:12px;">Skills</div>
+          <div class="skill-selector mb-4">
+            {% set current_skills = student.skills.split(',') if student.skills else [] %}
+            {% for skill in ['Python','Java','C++','C','JavaScript','React','Node.js','SQL','MongoDB',
+                             'Machine Learning','Deep Learning','Data Science','DSA','System Design',
+                             'AWS','Docker','Git','Linux','Computer Networks','Operating Systems',
+                             'DBMS','HTML/CSS','Spring Boot','Django','Flutter','Android Dev',
+                             'Cybersecurity','DevOps','R','Tableau'] %}
+              <input type="checkbox" name="skills" value="{{ skill }}" id="p_{{ loop.index }}"
+                     {% if skill in current_skills %}checked{% endif %}>
+              <label for="p_{{ loop.index }}">{{ skill }}</label>
+            {% endfor %}
+          </div>
+
+          <div style="font-size:0.72rem;font-weight:700;color:var(--text-3);text-transform:uppercase;letter-spacing:0.8px;margin-bottom:12px;">Resume</div>
+          <div class="row g-3 mb-4">
+            <div class="col-12">
+              <label class="form-label">Upload Resume <span style="color:var(--text-3);font-weight:400;">(PDF/DOC, max 5MB)</span></label>
+              <input type="file" name="resume_file" class="form-control" accept=".pdf,.doc,.docx">
+              {% if student.resume_filename %}
+              <div class="form-text">
+                Current file:
+                <a href="{{ url_for('static', filename='uploads/' + student.resume_filename) }}"
+                   target="_blank" style="color:var(--blue);">{{ student.resume_filename }}</a>
+              </div>
+              {% endif %}
+            </div>
+            <div class="col-12">
+              <label class="form-label">Resume Link <span style="color:var(--text-3);font-weight:400;">(Google Drive, LinkedIn etc.)</span></label>
+              <input type="url" name="resume_link" class="form-control"
+                     value="{{ student.resume_link or '' }}" placeholder="https://drive.google.com/...">
+            </div>
+          </div>
+
+          <div style="display:flex;gap:10px;">
+            <button type="submit" class="btn btn-primary" style="padding:10px 28px;">Save Changes</button>
+            <a href="{{ url_for('student_dashboard') }}" class="btn"
+               style="border:1px solid var(--border);color:var(--text-2);padding:10px 24px;">Cancel</a>
+          </div>
+        </form>
+      </div></div>
+    </div></div>
+  </main>
+</div>
+{% endblock %}

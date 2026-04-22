@@ -1,0 +1,214 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<div class="app-layout">
+  <aside class="sidebar">
+    <div class="sidebar-label">Student</div>
+    <div class="sidebar-section">
+      <a href="{{ url_for('student_dashboard') }}" class="sidebar-link active"><span class="icon">🏠</span> Dashboard</a>
+      <a href="{{ url_for('student_history') }}" class="sidebar-link"><span class="icon">📋</span> My History</a>
+            <a href="{{ url_for('student_profile') }}" class="sidebar-link"><span class="icon">👤</span> My Profile</a>
+      <a href="{{ url_for('student_notifications') }}" class="sidebar-link">
+        <span class="icon">🔔</span> Notifications
+        {% if notif_count > 0 %}<span class="sidebar-badge">{{ notif_count }}</span>{% endif %}
+      </a>
+    </div>
+  </aside>
+
+  <main class="main-content">
+
+    <!-- Profile banner -->
+    <div style="background:var(--navy);border-radius:16px;padding:24px 28px;margin-bottom:24px;position:relative;overflow:hidden;">
+      <div style="position:absolute;top:-60px;right:-60px;width:220px;height:220px;background:radial-gradient(circle,rgba(6,182,212,0.12),transparent 70%);"></div>
+      <div class="row align-items-center g-3">
+        <div class="col-md-7">
+          <div style="font-size:0.72rem;color:rgba(255,255,255,0.4);text-transform:uppercase;letter-spacing:0.5px;">Welcome back</div>
+          <div style="font-family:'DM Serif Display',serif;font-size:1.6rem;color:#fff;margin:4px 0;">{{ student.name }}</div>
+          <div style="display:flex;gap:14px;flex-wrap:wrap;margin-bottom:12px;">
+            <span style="font-size:0.78rem;color:rgba(255,255,255,0.5);">📚 {{ student.branch or 'Branch not set' }}</span>
+            <span style="font-size:0.78rem;color:rgba(255,255,255,0.5);">⭐ CGPA {{ student.cgpa or '—' }}</span>
+            {% if student.graduation_year %}<span style="font-size:0.78rem;color:rgba(255,255,255,0.5);">🎓 Class of {{ student.graduation_year }}</span>{% endif %}
+          </div>
+          <div>
+            {% if student.skills %}
+              {% for sk in student.skills.split(',') %}
+                <span style="display:inline-block;background:rgba(6,182,212,0.15);color:var(--accent);border:1px solid rgba(6,182,212,0.3);border-radius:6px;font-size:0.7rem;font-weight:600;padding:2px 8px;margin:2px;">{{ sk }}</span>
+              {% endfor %}
+              <a href="{{ url_for('student_profile') }}" style="font-size:0.72rem;color:rgba(255,255,255,0.3);margin-left:6px;">edit</a>
+            {% else %}
+              <a href="{{ url_for('student_profile') }}" style="font-size:0.82rem;color:var(--accent);">+ Add skills to see match scores →</a>
+            {% endif %}
+          </div>
+        </div>
+
+        <!-- Profile completeness -->
+        <div class="col-md-5">
+          <div style="background:rgba(255,255,255,0.06);border-radius:12px;padding:16px 18px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+              <div style="font-size:0.78rem;color:rgba(255,255,255,0.5);font-weight:600;">Profile completeness</div>
+              <div style="font-size:1rem;font-weight:700;color:{% if profile_score >= 80 %}#34d399{% elif profile_score >= 50 %}#fbbf24{% else %}#f87171{% endif %};">{{ profile_score }}%</div>
+            </div>
+            <div style="background:rgba(255,255,255,0.1);border-radius:20px;height:6px;overflow:hidden;margin-bottom:10px;">
+              <div style="height:100%;width:{{ profile_score }}%;background:{% if profile_score >= 80 %}#34d399{% elif profile_score >= 50 %}#fbbf24{% else %}#f87171{% endif %};border-radius:20px;transition:width 0.4s;"></div>
+            </div>
+            {% if profile_score < 100 %}
+            <a href="{{ url_for('student_profile') }}" style="font-size:0.75rem;color:rgba(255,255,255,0.4);">
+              Complete profile → better visibility to companies
+            </a>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Search + filters -->
+    <form method="GET">
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px;">
+        <div class="search-wrap" style="flex:1;min-width:200px;">
+          <input type="text" name="q" value="{{ q }}" class="form-control"
+                 placeholder="Search by company, role, or skill...">
+        </div>
+        <!-- Job type filter -->
+        <select name="type" class="form-select" style="width:160px;" onchange="this.form.submit()">
+          <option value="all"       {% if type_filter=='all'       %}selected{% endif %}>All Types</option>
+          <option value="Full-time" {% if type_filter=='Full-time' %}selected{% endif %}>Full-time</option>
+          <option value="Internship"{% if type_filter=='Internship'%}selected{% endif %}>Internship</option>
+          <option value="Contract"  {% if type_filter=='Contract'  %}selected{% endif %}>Contract</option>
+        </select>
+        <button class="btn btn-primary" type="submit">Search</button>
+        {% if q or type_filter != 'all' %}
+        <a href="{{ url_for('student_dashboard') }}" class="btn" style="border:1px solid var(--border);color:var(--text-2);">Clear</a>
+        {% endif %}
+      </div>
+    </form>
+
+    <!-- Open Drives -->
+    <div class="section-header" style="margin-bottom:14px;">
+      <div class="section-title">
+        Open Job Positions
+        <span style="font-size:0.75rem;font-weight:400;color:var(--text-3);margin-left:6px;">sorted by skill match</span>
+      </div>
+      <span style="font-size:0.78rem;color:var(--text-3);">{{ drives|length }} found</span>
+    </div>
+
+    {% if drives %}
+    <div class="row g-3 mb-5">
+      {% for d, match in drives %}
+      <div class="col-md-6">
+        <div class="drive-card">
+          <!-- Header -->
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px;">
+            <div>
+              <div style="font-size:0.72rem;color:var(--text-3);font-weight:600;">{{ d.company_name }} · {{ d.job_type }}</div>
+              <div style="font-weight:700;font-size:1rem;color:var(--text);margin-top:2px;">{{ d.job_title }}</div>
+            </div>
+            {% if student.skills %}
+              {% if match >= 70 %}<span class="match-badge match-high">{{ match }}% match</span>
+              {% elif match >= 40 %}<span class="match-badge match-mid">{{ match }}% match</span>
+              {% else %}<span class="match-badge match-low">{{ match }}% match</span>{% endif %}
+            {% endif %}
+          </div>
+
+          <!-- Meta -->
+          <div style="display:flex;gap:12px;flex-wrap:wrap;margin-bottom:8px;">
+            <span style="font-size:0.77rem;color:var(--text-2);">📍 {{ d.location or 'Remote' }}</span>
+            <span style="font-size:0.77rem;color:var(--text-2);">💰 {{ d.ctc or 'Not disclosed' }}</span>
+            <span style="font-size:0.77rem;color:var(--text-2);">🎓 {{ d.experience or 'Fresher' }}</span>
+            <span style="font-size:0.77rem;color:var(--text-2);">📅 {{ d.deadline }}</span>
+          </div>
+
+          <!-- Skill tags — green if match, grey if not -->
+          {% if d.required_skills %}
+          <div style="margin-bottom:12px;">
+            {% set s_skills = student.skills.split(',') if student.skills else [] %}
+            {% for sk in d.required_skills.split(',') %}
+              {% if sk.strip() in s_skills %}
+                <span class="skill-tag matched">{{ sk }}</span>
+              {% else %}
+                <span class="skill-tag missing">{{ sk }}</span>
+              {% endif %}
+            {% endfor %}
+          </div>
+          {% endif %}
+
+          <!-- Actions -->
+          <div style="display:flex;gap:8px;padding-top:12px;border-top:1px solid var(--border);">
+            <a href="{{ url_for('job_detail', pid=d.id) }}" class="btn btn-sm"
+               style="border:1px solid var(--border);color:var(--text-2);">View Details</a>
+            {% if d.id in applied_ids %}
+              <span class="btn btn-sm" style="background:#f1f5f9;color:var(--text-3);border:none;cursor:default;">✓ Applied</span>
+            {% else %}
+              <form method="POST" action="{{ url_for('apply_drive', pid=d.id) }}">
+                <button class="btn btn-sm btn-primary">Apply Now →</button>
+              </form>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="card mb-5">
+      <div class="empty-state">
+        <div class="icon">🔍</div>
+        <p>{% if q %}No positions found for "<strong>{{ q }}</strong>".{% else %}No open positions right now. Check back soon!{% endif %}</p>
+      </div>
+    </div>
+    {% endif %}
+
+    <!-- My Applications -->
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;flex-wrap:wrap;gap:8px;">
+      <div class="section-title">My Applications & History</div>
+      <!-- Status filter tabs -->
+      <div style="display:flex;gap:5px;flex-wrap:wrap;">
+        {% for f, label in [('all','All'),('applied','Applied'),('shortlisted','Shortlisted'),('interview','Interview'),('selected','Selected'),('rejected','Rejected')] %}
+        {% set cnt = total_apps if f == 'all' else count_map.get(f, 0) %}
+        <a href="{{ url_for('student_dashboard', q=q, type=type_filter, status=f) }}"
+           style="padding:4px 12px;border-radius:20px;font-size:0.75rem;font-weight:600;text-decoration:none;
+                  {% if status_filter == f %}background:var(--blue);color:#fff;{% else %}background:var(--surface);border:1px solid var(--border);color:var(--text-2);{% endif %}">
+          {{ label }} {% if cnt > 0 %}({{ cnt }}){% endif %}
+        </a>
+        {% endfor %}
+      </div>
+    </div>
+
+    {% if my_apps %}
+    <div class="card" style="overflow:hidden;">
+      <div class="table-responsive">
+        <table class="table mb-0">
+          <thead>
+            <tr><th>Company</th><th>Role</th><th>Type</th><th>CTC</th><th>Applied</th><th>Status</th></tr>
+          </thead>
+          <tbody>
+          {% for a in my_apps %}
+          <tr>
+            <td style="font-weight:600;">{{ a.company_name }}</td>
+            <td>{{ a.job_title }}</td>
+            <td><span class="skill-tag" style="background:#f5f3ff;color:#6d28d9;">{{ a.job_type or '—' }}</span></td>
+            <td style="color:var(--text-2);">{{ a.ctc or '—' }}</td>
+            <td style="font-size:0.78rem;color:var(--text-3);">{{ a.applied_date }}</td>
+            <td>
+              {% if a.status == 'applied' %}<span class="status-pill s-applied">Applied</span>
+              {% elif a.status == 'shortlisted' %}<span class="status-pill s-shortlisted">🎯 Shortlisted</span>
+              {% elif a.status == 'interview' %}<span class="status-pill s-interview">📅 Interview</span>
+              {% elif a.status == 'selected' %}<span class="status-pill s-selected">🎉 Selected</span>
+              {% elif a.status == 'rejected' %}<span class="status-pill s-rejected">Rejected</span>{% endif %}
+            </td>
+          </tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+    {% else %}
+    <div class="card">
+      <div class="empty-state">
+        <div class="icon">📄</div>
+        <p>{% if status_filter != 'all' %}No {{ status_filter }} applications.{% else %}No applications yet. Apply to a position above!{% endif %}</p>
+      </div>
+    </div>
+    {% endif %}
+
+  </main>
+</div>
+{% endblock %}

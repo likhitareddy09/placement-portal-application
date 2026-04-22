@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% block title %}Company Register{% endblock %}
+{% block content %}
+<div style="min-height:calc(100vh - 56px);background:var(--surface-2);padding:40px 16px;">
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div style="text-align:center;margin-bottom:28px;">
+            <div style="font-family:'DM Serif Display',serif;font-size:1.8rem;color:var(--text);">Register your company</div>
+            <div style="font-size:0.88rem;color:var(--text-2);margin-top:4px;">Awaits admin approval before you can login</div>
+        </div>
+        <div class="card"><div class="card-body" style="padding:32px;">
+            <form method="POST">
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label class="form-label">Company Name *</label>
+                        <input type="text" name="company_name" class="form-control" required>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Username *</label>
+                        <input type="text" name="username" class="form-control" required minlength="3">
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Industry *</label>
+                        <select name="industry" class="form-select" required>
+                            <option value="">Select industry</option>
+                            <option>Software / IT</option>
+                            <option>Product / SaaS</option>
+                            <option>Finance / Fintech</option>
+                            <option>E-commerce</option>
+                            <option>Consulting</option>
+                            <option>Manufacturing</option>
+                            <option>Healthcare / Biotech</option>
+                            <option>Education / Edtech</option>
+                            <option>Other</option>
+                        </select>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">HR Contact Name *</label>
+                        <input type="text" name="hr_contact" class="form-control" required>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">HR Email *</label>
+                        <input type="email" name="hr_email" class="form-control" required>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Website</label>
+                        <input type="url" name="website" class="form-control" placeholder="https://...">
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label">About the Company</label>
+                        <textarea name="description" class="form-control" rows="3" placeholder="Brief description..."></textarea>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Password * <span style="color:var(--text-3);font-weight:400;">(min 6 chars)</span></label>
+                        <input type="password" name="password" class="form-control" required minlength="6">
+                    </div>
+                    <div class="col-12" style="margin-top:8px;">
+                        <button type="submit" class="btn btn-primary w-100" style="padding:10px;">Submit for Approval</button>
+                    </div>
+                </div>
+            </form>
+        </div></div>
+        <div style="text-align:center;margin-top:16px;font-size:0.85rem;color:var(--text-2);">
+            Already approved? <a href="{{ url_for('login') }}" style="color:var(--blue);font-weight:600;">Sign in</a>
+        </div>
+    </div>
+</div>
+</div>
+{% endblock %}

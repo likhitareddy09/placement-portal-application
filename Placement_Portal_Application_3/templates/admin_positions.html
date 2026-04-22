@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% block title %}Job Positions{% endblock %}
+{% block content %}
+<div class="app-layout">
+    <aside class="sidebar">
+        <div class="sidebar-label">Main</div>
+        <div class="sidebar-section">
+            <a href="{{ url_for('admin_dashboard') }}" class="sidebar-link"><span class="icon">📊</span> Dashboard</a>
+            <a href="{{ url_for('admin_companies') }}" class="sidebar-link"><span class="icon">🏢</span> Companies</a>
+            <a href="{{ url_for('admin_students') }}" class="sidebar-link"><span class="icon">🎓</span> Students</a>
+        </div>
+        <div class="sidebar-label">Placements</div>
+        <div class="sidebar-section">
+            <a href="{{ url_for('admin_positions') }}" class="sidebar-link active"><span class="icon">💼</span> Job Positions</a>
+            <a href="{{ url_for('admin_applications') }}" class="sidebar-link"><span class="icon">📄</span> Applications</a>
+            <a href="{{ url_for('admin_placements') }}" class="sidebar-link"><span class="icon">🎉</span> Placements</a>
+        </div>
+    </aside>
+    <main class="main-content">
+        <div class="page-title">Job Positions</div>
+        <div class="page-subtitle">Approve or reject job positions submitted by companies</div>
+        <div class="card" style="overflow:hidden;">
+            <div class="table-responsive">
+                <table class="table mb-0">
+                    <thead><tr>
+                        <th>ID</th><th>Company</th><th>Job Title</th><th>Type</th>
+                        <th>CTC</th><th>Location</th><th>Deadline</th><th>Skills</th>
+                        <th>Status</th><th>Action</th>
+                    </tr></thead>
+                    <tbody>
+                    {% for p in positions %}
+                    <tr>
+                        <td style="color:var(--text-3);font-size:0.78rem;">#{{ p.id }}</td>
+                        <td style="font-weight:600;">{{ p.company_name }}</td>
+                        <td>{{ p.job_title }}</td>
+                        <td><span class="skill-tag">{{ p.job_type }}</span></td>
+                        <td>{{ p.ctc or '—' }}</td>
+                        <td>{{ p.location or '—' }}</td>
+                        <td>{{ p.deadline }}</td>
+                        <td>
+                            {% if p.required_skills %}
+                                {% for sk in p.required_skills.split(',')[:2] %}<span class="skill-tag">{{ sk }}</span>{% endfor %}
+                            {% else %}—{% endif %}
+                        </td>
+                        <td>
+                            {% if p.status == 'approved' %}<span class="status-pill s-approved">Approved</span>
+                            {% elif p.status == 'pending' %}<span class="status-pill s-pending">Pending</span>
+                            {% elif p.status == 'closed' %}<span class="status-pill s-closed">Closed</span>
+                            {% else %}<span class="status-pill s-rejected">Rejected</span>{% endif %}
+                        </td>
+                        <td>
+                            {% if p.status == 'pending' %}
+                            <div style="display:flex;gap:6px;">
+                                <form method="POST" action="{{ url_for('admin_position_action', pid=p.id) }}">
+                                    <input type="hidden" name="action" value="approve">
+                                    <button class="btn btn-xs btn-primary">Approve</button>
+                                </form>
+                                <form method="POST" action="{{ url_for('admin_position_action', pid=p.id) }}">
+                                    <input type="hidden" name="action" value="reject">
+                                    <button class="btn btn-xs" style="background:#fee2e2;color:#991b1b;border:none;">Reject</button>
+                                </form>
+                            </div>
+                            {% else %}<span style="color:var(--text-3);">—</span>{% endif %}
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr><td colspan="10"><div class="empty-state"><div class="icon">💼</div><p>No job positions found.</p></div></td></tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+</div>
+{% endblock %}

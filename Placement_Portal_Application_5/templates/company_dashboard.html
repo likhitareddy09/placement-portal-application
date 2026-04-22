@@ -1,0 +1,141 @@
+{% extends "base.html" %}
+{% block title %}Company Dashboard{% endblock %}
+{% block content %}
+<div class="app-layout">
+  <aside class="sidebar">
+    <div class="sidebar-label">Company</div>
+    <div class="sidebar-section">
+      <a href="{{ url_for('company_dashboard') }}" class="sidebar-link active"><span class="icon">📊</span> Dashboard</a>
+      <a href="{{ url_for('create_drive') }}" class="sidebar-link"><span class="icon">➕</span> Post New Job</a>
+    </div>
+  </aside>
+  <main class="main-content">
+
+    <!-- Header -->
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:12px;margin-bottom:28px;">
+      <div>
+        <div class="page-title">{{ company.company_name }}</div>
+        <div class="page-subtitle">{{ company.industry or 'Technology' }} · {{ company.hr_email }}</div>
+      </div>
+      <a href="{{ url_for('create_drive') }}" class="btn btn-primary" style="padding:9px 20px;">+ Post New Job</a>
+    </div>
+
+    <!-- Stat cards -->
+    <div class="row g-3 mb-4">
+      {% set cards = [
+        ('📋', stats.total_positions,   'Total Positions', '#1d4ed8', '#eff6ff'),
+        ('✅', stats.active_positions,  'Active',          '#10b981', '#d1fae5'),
+        ('👥', stats.total_applicants,  'Total Applicants','#06b6d4', '#ecfeff'),
+        ('🎯', stats.total_shortlisted, 'Shortlisted',     '#f59e0b', '#fef3c7'),
+        ('🎉', stats.total_selected,    'Selected',        '#10b981', '#d1fae5'),
+      ] %}
+      {% for icon, val, label, color, bg in cards %}
+      <div class="col-md col-6">
+        <div class="stat-card" style="--accent-color:{{ color }};">
+          <div class="stat-icon" style="background:{{ bg }};">{{ icon }}</div>
+          <div class="stat-number" style="color:{{ color }};">{{ val }}</div>
+          <div class="stat-label">{{ label }}</div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+
+    <!-- Posted Positions -->
+    <div class="section-header">
+      <div class="section-title">Posted Job Positions</div>
+    </div>
+
+    {% if drives %}
+    <div class="row g-3">
+      {% for d in drives %}
+      <div class="col-md-6">
+        <div class="drive-card">
+
+          <!-- Top row: title + status -->
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px;">
+            <div>
+              <div style="font-size:0.72rem;color:var(--text-3);font-weight:600;text-transform:uppercase;letter-spacing:0.5px;">
+                #{{ d.id }} · {{ d.job_type }}
+              </div>
+              <div style="font-weight:700;font-size:1rem;color:var(--text);margin-top:2px;">{{ d.job_title }}</div>
+            </div>
+            {% if d.status == 'approved' %}<span class="status-pill s-approved">● Live</span>
+            {% elif d.status == 'pending' %}<span class="status-pill s-pending">⏳ Pending</span>
+            {% elif d.status == 'closed' %}<span class="status-pill s-closed">Closed</span>
+            {% else %}<span class="status-pill s-rejected">Rejected</span>{% endif %}
+          </div>
+
+          <!-- Meta info -->
+          <div style="display:flex;gap:14px;flex-wrap:wrap;margin-bottom:10px;">
+            <span style="font-size:0.78rem;color:var(--text-2);">📍 {{ d.location or 'Remote' }}</span>
+            <span style="font-size:0.78rem;color:var(--text-2);">💰 {{ d.ctc or 'Not disclosed' }}</span>
+            <span style="font-size:0.78rem;color:var(--text-2);">🎓 {{ d.experience or 'Fresher' }}</span>
+            <span style="font-size:0.78rem;color:var(--text-2);">📅 {{ d.deadline }}</span>
+            {% if d.min_cgpa %}<span style="font-size:0.78rem;color:var(--text-2);">⭐ Min CGPA {{ d.min_cgpa }}</span>{% endif %}
+          </div>
+
+          <!-- Skills -->
+          {% if d.required_skills %}
+          <div style="margin-bottom:12px;">
+            {% for sk in d.required_skills.split(',')[:5] %}<span class="skill-tag">{{ sk }}</span>{% endfor %}
+          </div>
+          {% endif %}
+
+          <!-- Applicant mini-stats -->
+          <div style="display:flex;gap:12px;background:var(--surface-2);border-radius:8px;padding:10px 14px;margin-bottom:14px;">
+            <div style="text-align:center;">
+              <div style="font-size:1.1rem;font-weight:700;color:var(--text);">{{ d.applicant_count or 0 }}</div>
+              <div style="font-size:0.68rem;color:var(--text-3);">Applied</div>
+            </div>
+            <div style="width:1px;background:var(--border);"></div>
+            <div style="text-align:center;">
+              <div style="font-size:1.1rem;font-weight:700;color:#f59e0b;">{{ d.shortlisted_count or 0 }}</div>
+              <div style="font-size:0.68rem;color:var(--text-3);">Shortlisted</div>
+            </div>
+            <div style="width:1px;background:var(--border);"></div>
+            <div style="text-align:center;">
+              <div style="font-size:1.1rem;font-weight:700;color:#10b981;">{{ d.selected_count or 0 }}</div>
+              <div style="font-size:0.68rem;color:var(--text-3);">Selected</div>
+            </div>
+          </div>
+
+          <!-- Action buttons -->
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <a href="{{ url_for('drive_applications', pid=d.id) }}" class="btn btn-sm btn-primary">
+              View Applicants
+            </a>
+            <a href="{{ url_for('drive_applications', pid=d.id, filter='shortlisted') }}"
+               class="btn btn-sm" style="background:#fef3c7;color:#92400e;border:none;">
+              🎯 Shortlisted
+            </a>
+            <a href="{{ url_for('edit_drive', pid=d.id) }}" class="btn btn-sm"
+               style="border:1px solid var(--border);color:var(--text-2);">Edit</a>
+            {% if d.status == 'approved' %}
+            <form method="POST" action="{{ url_for('close_drive', pid=d.id) }}">
+              <button class="btn btn-sm" style="border:1px solid var(--border);color:var(--text-2);">Close</button>
+            </form>
+            {% endif %}
+            <form method="POST" action="{{ url_for('delete_drive', pid=d.id) }}"
+                  onsubmit="return confirm('Delete this position permanently?')" style="margin-left:auto;">
+              <button class="btn btn-sm" style="background:#fee2e2;color:#991b1b;border:none;">Delete</button>
+            </form>
+          </div>
+
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="card">
+      <div class="empty-state">
+        <div class="icon">📋</div>
+        <p>No job positions yet.<br>
+          <a href="{{ url_for('create_drive') }}" style="color:var(--blue);font-weight:600;">Post your first job →</a>
+        </p>
+      </div>
+    </div>
+    {% endif %}
+
+  </main>
+</div>
+{% endblock %}

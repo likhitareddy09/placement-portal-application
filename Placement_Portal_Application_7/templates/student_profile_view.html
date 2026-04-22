@@ -1,0 +1,117 @@
+{% extends "base.html" %}
+{% block title %}{{ student.name }} — Profile{% endblock %}
+{% block content %}
+<div class="app-layout">
+  <aside class="sidebar">
+    <div class="sidebar-label">Company</div>
+    <div class="sidebar-section">
+      <a href="{{ url_for('company_dashboard') }}" class="sidebar-link"><span class="icon">📊</span> Dashboard</a>
+      <a href="{{ url_for('create_drive') }}" class="sidebar-link"><span class="icon">➕</span> Post New Job</a>
+    </div>
+  </aside>
+  <main class="main-content">
+    <a href="javascript:history.back()" style="font-size:0.82rem;color:var(--text-3);text-decoration:none;">← Back</a>
+
+    <div class="row g-4 mt-1">
+
+      <!-- Left: Student card -->
+      <div class="col-md-4">
+        <div class="card">
+          <div style="background:var(--navy);border-radius:12px 12px 0 0;padding:28px 24px;text-align:center;">
+            <div style="width:64px;height:64px;background:rgba(255,255,255,0.1);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1.8rem;margin:0 auto 12px;">🎓</div>
+            <div style="font-family:'DM Serif Display',serif;font-size:1.3rem;color:#fff;">{{ student.name }}</div>
+            <div style="font-size:0.78rem;color:rgba(255,255,255,0.5);margin-top:4px;">{{ student.branch or 'Branch not set' }}</div>
+          </div>
+          <div class="card-body" style="padding:20px;">
+
+            <!-- Details -->
+            {% for icon, label, val in [
+              ('📧','Email', student.email),
+              ('📞','Phone', student.phone),
+              ('⭐','CGPA',  student.cgpa),
+            ] %}
+            {% if val %}
+            <div style="display:flex;gap:10px;padding:8px 0;border-bottom:1px solid #f8fafc;">
+              <span style="font-size:0.9rem;">{{ icon }}</span>
+              <div>
+                <div style="font-size:0.7rem;color:var(--text-3);font-weight:600;text-transform:uppercase;">{{ label }}</div>
+                <div style="font-size:0.88rem;color:var(--text);">{{ val }}</div>
+              </div>
+            </div>
+            {% endif %}
+            {% endfor %}
+
+            <!-- Resume links -->
+            <div style="margin-top:14px;">
+              <div style="font-size:0.7rem;color:var(--text-3);font-weight:600;text-transform:uppercase;margin-bottom:8px;">Resume</div>
+              {% if student.resume_filename %}
+              <a href="{{ url_for('static', filename='uploads/' + student.resume_filename) }}"
+                 target="_blank" class="btn btn-sm btn-primary w-100 mb-2">📄 Download Resume File</a>
+              {% endif %}
+              {% if student.resume_link %}
+              <a href="{{ student.resume_link }}" target="_blank"
+                 class="btn btn-sm w-100" style="border:1px solid var(--border);color:var(--text-2);">🔗 View Resume Link</a>
+              {% endif %}
+              {% if not student.resume_filename and not student.resume_link %}
+              <div style="font-size:0.82rem;color:var(--text-3);">No resume uploaded.</div>
+              {% endif %}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: Skills + Application history -->
+      <div class="col-md-8">
+
+        <!-- Skills -->
+        <div class="card mb-3">
+          <div class="card-body" style="padding:20px;">
+            <div style="font-size:0.9rem;font-weight:700;color:var(--text);margin-bottom:12px;">🛠️ Skills</div>
+            {% if student.skills %}
+              {% for sk in student.skills.split(',') %}
+                <span class="skill-tag">{{ sk }}</span>
+              {% endfor %}
+            {% else %}
+              <div style="color:var(--text-3);font-size:0.85rem;">No skills listed.</div>
+            {% endif %}
+          </div>
+        </div>
+
+        <!-- Application history for THIS company -->
+        <div class="card" style="overflow:hidden;">
+          <div style="padding:16px 20px;border-bottom:1px solid var(--border);">
+            <div style="font-size:0.9rem;font-weight:700;color:var(--text);">📄 Applications to Your Company</div>
+          </div>
+          {% if apps %}
+          <table class="table mb-0">
+            <thead>
+              <tr><th>Job Title</th><th>CTC</th><th>Applied</th><th>Status</th></tr>
+            </thead>
+            <tbody>
+            {% for a in apps %}
+            <tr>
+              <td style="font-weight:600;">{{ a.job_title }}</td>
+              <td>{{ a.ctc or '—' }}</td>
+              <td style="font-size:0.78rem;color:var(--text-3);">{{ a.applied_date }}</td>
+              <td>
+                {% if a.status == 'applied' %}<span class="status-pill s-applied">Applied</span>
+                {% elif a.status == 'shortlisted' %}<span class="status-pill s-shortlisted">🎯 Shortlisted</span>
+                {% elif a.status == 'interview' %}<span class="status-pill s-interview">📅 Interview</span>
+                {% elif a.status == 'selected' %}<span class="status-pill s-selected">🎉 Selected</span>
+                {% elif a.status == 'rejected' %}<span class="status-pill s-rejected">Rejected</span>{% endif %}
+              </td>
+            </tr>
+            {% endfor %}
+            </tbody>
+          </table>
+          {% else %}
+          <div class="empty-state" style="padding:24px;"><div class="icon" style="font-size:1.5rem;">📄</div><p style="font-size:0.85rem;">No applications found.</p></div>
+          {% endif %}
+        </div>
+
+      </div>
+    </div>
+
+  </main>
+</div>
+{% endblock %}

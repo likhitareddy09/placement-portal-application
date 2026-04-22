@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}Applications{% endblock %}
+{% block content %}
+<div class="app-layout">
+    <aside class="sidebar">
+        <div class="sidebar-label">Main</div>
+        <div class="sidebar-section">
+            <a href="{{ url_for('admin_dashboard') }}" class="sidebar-link"><span class="icon">📊</span> Dashboard</a>
+            <a href="{{ url_for('admin_companies') }}" class="sidebar-link"><span class="icon">🏢</span> Companies</a>
+            <a href="{{ url_for('admin_students') }}" class="sidebar-link"><span class="icon">🎓</span> Students</a>
+        </div>
+        <div class="sidebar-label">Placements</div>
+        <div class="sidebar-section">
+            
+            <a href="{{ url_for('admin_applications') }}" class="sidebar-link active"><span class="icon">📄</span> Applications</a>
+        </div>
+    </aside>
+    <main class="main-content">
+        <div class="page-title">All Applications</div>
+        <div class="page-subtitle">Complete placement history across all drives</div>
+        <div class="card" style="overflow:hidden;">
+            <div class="table-responsive">
+                <table class="table mb-0">
+                    <thead><tr><th>App ID</th><th>Student</th><th>Company</th><th>Role</th><th>Applied</th><th>Status</th></tr></thead>
+                    <tbody>
+                    {% for a in apps %}
+                    <tr>
+                        <td style="color:var(--text-3);font-size:0.78rem;">#{{ a.id }}</td>
+                        <td>
+                            <div style="font-weight:600;">{{ a.student_name }}</div>
+                            <div style="font-size:0.75rem;color:var(--text-3);">{{ a.branch }} · {{ a.cgpa }}</div>
+                        </td>
+                        <td>{{ a.company_name }}</td>
+                        <td>{{ a.job_title }}</td>
+                        <td>{{ a.applied_date }}</td>
+                        <td>
+                            {% if a.status == 'applied' %}<span class="status-pill s-applied">Applied</span>
+                            {% elif a.status == 'shortlisted' %}<span class="status-pill s-shortlisted">Shortlisted</span>
+                            {% elif a.status == 'interview' %}<span class="status-pill s-interview">Interview</span>
+                            {% elif a.status == 'selected' %}<span class="status-pill s-selected">Selected 🎉</span>
+                            {% elif a.status == 'rejected' %}<span class="status-pill s-rejected">Rejected</span>{% endif %}
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr><td colspan="6"><div class="empty-state"><div class="icon">📄</div><p>No applications yet.</p></div></td></tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+</div>
+{% endblock %}

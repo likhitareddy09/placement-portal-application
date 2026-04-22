@@ -1,0 +1,103 @@
+{% extends "base.html" %}
+{% block title %}Admin Dashboard{% endblock %}
+{% block content %}
+<div class="app-layout">
+    <aside class="sidebar">
+        <div class="sidebar-label">Main</div>
+        <div class="sidebar-section">
+            <a href="{{ url_for('admin_dashboard') }}" class="sidebar-link active"><span class="icon">📊</span> Dashboard</a>
+            <a href="{{ url_for('admin_companies') }}" class="sidebar-link">
+                <span class="icon">🏢</span> Companies
+                {% if stats.pending_companies > 0 %}<span class="sidebar-badge">{{ stats.pending_companies }}</span>{% endif %}
+            </a>
+            <a href="{{ url_for('admin_students') }}" class="sidebar-link"><span class="icon">🎓</span> Students</a>
+        </div>
+        <div class="sidebar-label">Placements</div>
+        <div class="sidebar-section">
+            <a href="{{ url_for('admin_positions') }}" class="sidebar-link">
+                <span class="icon">💼</span> Job Positions
+                {% if stats.pending_positions > 0 %}<span class="sidebar-badge">{{ stats.pending_positions }}</span>{% endif %}
+            </a>
+            <a href="{{ url_for('admin_applications') }}" class="sidebar-link"><span class="icon">📄</span> Applications</a>
+            <a href="{{ url_for('admin_placements') }}" class="sidebar-link"><span class="icon">🎉</span> Placements</a>
+        </div>
+    </aside>
+    <main class="main-content">
+        <div class="page-title">Dashboard</div>
+        <div class="page-subtitle">Overview of all placement activity — Nexford Institute of Technology</div>
+
+        <div class="row g-3 mb-4">
+            <div class="col-md-2 col-6">
+                <div class="stat-card" style="--accent-color:#1d4ed8;">
+                    <div class="stat-icon" style="background:#eff6ff;">🎓</div>
+                    <div class="stat-number">{{ stats.students }}</div>
+                    <div class="stat-label">Students</div>
+                </div>
+            </div>
+            <div class="col-md-2 col-6">
+                <div class="stat-card" style="--accent-color:#06b6d4;">
+                    <div class="stat-icon" style="background:#ecfeff;">🏢</div>
+                    <div class="stat-number">{{ stats.companies }}</div>
+                    <div class="stat-label">Companies</div>
+                </div>
+            </div>
+            <div class="col-md-2 col-6">
+                <div class="stat-card" style="--accent-color:#8b5cf6;">
+                    <div class="stat-icon" style="background:#f5f3ff;">💼</div>
+                    <div class="stat-number">{{ stats.job_positions }}</div>
+                    <div class="stat-label">Job Positions</div>
+                </div>
+            </div>
+            <div class="col-md-2 col-6">
+                <div class="stat-card" style="--accent-color:#3b82f6;">
+                    <div class="stat-icon" style="background:#eff6ff;">📄</div>
+                    <div class="stat-number">{{ stats.applications }}</div>
+                    <div class="stat-label">Applications</div>
+                </div>
+            </div>
+            <div class="col-md-2 col-6">
+                <div class="stat-card" style="--accent-color:#10b981;">
+                    <div class="stat-icon" style="background:#d1fae5;">🎉</div>
+                    <div class="stat-number" style="color:#10b981;">{{ stats.placements }}</div>
+                    <div class="stat-label">Placed</div>
+                </div>
+            </div>
+            <div class="col-md-2 col-6">
+                <div class="stat-card" style="--accent-color:#f59e0b;">
+                    <div class="stat-icon" style="background:#fef3c7;">⏳</div>
+                    <div class="stat-number" style="color:#f59e0b;">{{ stats.pending_companies }}</div>
+                    <div class="stat-label">Pending Co.</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row g-3">
+            <div class="col-md-6">
+                <div class="card">
+                    <div class="card-body">
+                        <div class="section-title mb-3">⚡ Quick Actions</div>
+                        <div style="display:flex;flex-wrap:wrap;gap:8px;">
+                            <a href="{{ url_for('admin_companies') }}" class="btn btn-sm btn-outline-primary">Review Companies</a>
+                            <a href="{{ url_for('admin_positions') }}" class="btn btn-sm btn-outline-primary">Review Positions</a>
+                            <a href="{{ url_for('admin_placements') }}" class="btn btn-sm" style="border:1px solid var(--border);color:var(--text-2);">Placement Records</a>
+                            <a href="{{ url_for('admin_applications') }}" class="btn btn-sm" style="border:1px solid var(--border);color:var(--text-2);">All Applications</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="card">
+                    <div class="card-body">
+                        <div class="section-title mb-3">🗄️ Database Tables</div>
+                        <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
+                            {% for table in ['admin','student','company','job_position','application','placement','notification'] %}
+                            <div style="background:var(--surface-2);border-radius:6px;padding:6px 10px;font-size:0.78rem;font-family:monospace;color:var(--text-2);">{{ table }}</div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+</div>
+{% endblock %}

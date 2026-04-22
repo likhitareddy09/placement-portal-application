@@ -1,0 +1,227 @@
+{% extends "base.html" %}
+{% block title %}Admin Dashboard{% endblock %}
+{% block content %}
+<div class="app-layout">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="sidebar-label">Overview</div>
+    <div class="sidebar-section">
+      <a href="{{ url_for('admin_dashboard') }}" class="sidebar-link active"><span class="icon">📊</span> Dashboard</a>
+      <a href="{{ url_for('admin_companies') }}" class="sidebar-link">
+        <span class="icon">🏢</span> Companies
+        {% if stats.pending_companies > 0 %}<span class="sidebar-badge">{{ stats.pending_companies }}</span>{% endif %}
+      </a>
+      <a href="{{ url_for('admin_students') }}" class="sidebar-link"><span class="icon">🎓</span> Students</a>
+    </div>
+    <div class="sidebar-label">Placements</div>
+    <div class="sidebar-section">
+      <a href="{{ url_for('admin_positions') }}" class="sidebar-link">
+        <span class="icon">💼</span> Job Positions
+        {% if stats.pending_positions > 0 %}<span class="sidebar-badge">{{ stats.pending_positions }}</span>{% endif %}
+      </a>
+      <a href="{{ url_for('admin_applications') }}" class="sidebar-link"><span class="icon">📄</span> Applications</a>
+      <a href="{{ url_for('admin_placements') }}" class="sidebar-link"><span class="icon">🎉</span> Placements</a>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="main-content">
+
+    <!-- Page header -->
+    <div style="margin-bottom:28px;">
+      <div class="page-title">Admin Dashboard</div>
+      <div class="page-subtitle">Nexford Institute of Technology — Placement Cell</div>
+    </div>
+
+    <!-- ── STAT CARDS ── -->
+    <div class="row g-3 mb-4">
+      {% set cards = [
+        ('🎓', stats.students,      'Students',      '#1d4ed8', '#eff6ff'),
+        ('🏢', stats.companies,     'Companies',     '#06b6d4', '#ecfeff'),
+        ('💼', stats.job_positions, 'Open Positions','#8b5cf6', '#f5f3ff'),
+        ('📄', stats.applications,  'Applications',  '#3b82f6', '#eff6ff'),
+        ('🎉', stats.placements,    'Placed',        '#10b981', '#d1fae5'),
+        ('⛔', stats.blacklisted,   'Blacklisted',   '#ef4444', '#fee2e2'),
+      ] %}
+      {% for icon, val, label, color, bg in cards %}
+      <div class="col-md-2 col-6">
+        <div class="stat-card" style="--accent-color:{{ color }};">
+          <div class="stat-icon" style="background:{{ bg }};">{{ icon }}</div>
+          <div class="stat-number" style="color:{{ color }};">{{ val }}</div>
+          <div class="stat-label">{{ label }}</div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+
+    <!-- ── PENDING SECTION (shown only if there are pending items) ── -->
+    {% if pending_companies or pending_positions %}
+    <div style="background:#fffbeb;border:1px solid #fde68a;border-radius:12px;padding:20px 24px;margin-bottom:28px;">
+      <div style="font-size:0.82rem;font-weight:700;color:#92400e;text-transform:uppercase;letter-spacing:0.8px;margin-bottom:16px;">
+        ⚠️ Needs Your Attention
+      </div>
+
+      <!-- Pending Companies -->
+      {% if pending_companies %}
+      <div style="margin-bottom:14px;">
+        <div style="font-size:0.8rem;color:#92400e;font-weight:600;margin-bottom:8px;">
+          Companies waiting for approval ({{ pending_companies|length }})
+        </div>
+        {% for c in pending_companies %}
+        <div style="background:#fff;border:1px solid #fde68a;border-radius:8px;padding:10px 14px;display:flex;align-items:center;gap:12px;margin-bottom:6px;">
+          <div style="flex:1;">
+            <span style="font-weight:600;font-size:0.88rem;color:var(--text);">{{ c.company_name }}</span>
+            <span style="font-size:0.75rem;color:var(--text-3);margin-left:8px;">{{ c.industry or 'No industry' }} · {{ c.hr_email }}</span>
+          </div>
+          <div style="display:flex;gap:6px;">
+            <form method="POST" action="{{ url_for('admin_company_action', cid=c.id) }}">
+              <input type="hidden" name="action" value="approve">
+              <button class="btn btn-xs btn-primary">Approve</button>
+            </form>
+            <form method="POST" action="{{ url_for('admin_company_action', cid=c.id) }}">
+              <input type="hidden" name="action" value="reject">
+              <button class="btn btn-xs" style="background:#fee2e2;color:#991b1b;border:none;">Reject</button>
+            </form>
+          </div>
+        </div>
+        {% endfor %}
+        {% if stats.pending_companies > 5 %}
+        <a href="{{ url_for('admin_companies') }}" style="font-size:0.78rem;color:#92400e;">View all {{ stats.pending_companies }} →</a>
+        {% endif %}
+      </div>
+      {% endif %}
+
+      <!-- Pending Positions -->
+      {% if pending_positions %}
+      <div>
+        <div style="font-size:0.8rem;color:#92400e;font-weight:600;margin-bottom:8px;">
+          Job positions waiting for approval ({{ pending_positions|length }})
+        </div>
+        {% for p in pending_positions %}
+        <div style="background:#fff;border:1px solid #fde68a;border-radius:8px;padding:10px 14px;display:flex;align-items:center;gap:12px;margin-bottom:6px;">
+          <div style="flex:1;">
+            <span style="font-weight:600;font-size:0.88rem;color:var(--text);">{{ p.job_title }}</span>
+            <span style="font-size:0.75rem;color:var(--text-3);margin-left:8px;">{{ p.company_name }} · {{ p.location or 'No location' }} · {{ p.ctc or 'CTC not set' }}</span>
+          </div>
+          <div style="display:flex;gap:6px;">
+            <form method="POST" action="{{ url_for('admin_position_action', pid=p.id) }}">
+              <input type="hidden" name="action" value="approve">
+              <button class="btn btn-xs btn-primary">Approve</button>
+            </form>
+            <form method="POST" action="{{ url_for('admin_position_action', pid=p.id) }}">
+              <input type="hidden" name="action" value="reject">
+              <button class="btn btn-xs" style="background:#fee2e2;color:#991b1b;border:none;">Reject</button>
+            </form>
+          </div>
+        </div>
+        {% endfor %}
+        {% if stats.pending_positions > 5 %}
+        <a href="{{ url_for('admin_positions') }}" style="font-size:0.78rem;color:#92400e;">View all {{ stats.pending_positions }} →</a>
+        {% endif %}
+      </div>
+      {% endif %}
+    </div>
+    {% endif %}
+
+    <!-- ── BOTTOM ROW: Recent Applications + Recent Placements ── -->
+    <div class="row g-3">
+
+      <!-- Recent Applications -->
+      <div class="col-md-7">
+        <div class="card" style="overflow:hidden;">
+          <div style="padding:16px 20px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;">
+            <div style="font-size:0.9rem;font-weight:700;color:var(--text);">📄 Recent Applications</div>
+            <a href="{{ url_for('admin_applications') }}" style="font-size:0.78rem;color:var(--blue);">View all →</a>
+          </div>
+          {% if recent_apps %}
+          <table class="table mb-0">
+            <thead>
+              <tr>
+                <th>Student</th>
+                <th>Role</th>
+                <th>Company</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for a in recent_apps %}
+              <tr>
+                <td style="font-weight:600;">{{ a.student_name }}</td>
+                <td style="color:var(--text-2);">{{ a.job_title }}</td>
+                <td style="color:var(--text-3);font-size:0.82rem;">{{ a.company_name }}</td>
+                <td>
+                  {% if a.status == 'applied' %}<span class="status-pill s-applied">Applied</span>
+                  {% elif a.status == 'shortlisted' %}<span class="status-pill s-shortlisted">Shortlisted</span>
+                  {% elif a.status == 'interview' %}<span class="status-pill s-interview">Interview</span>
+                  {% elif a.status == 'selected' %}<span class="status-pill s-selected">Selected</span>
+                  {% elif a.status == 'rejected' %}<span class="status-pill s-rejected">Rejected</span>
+                  {% endif %}
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+          {% else %}
+          <div class="empty-state"><div class="icon">📄</div><p>No applications yet.</p></div>
+          {% endif %}
+        </div>
+      </div>
+
+      <!-- Recent Placements + Quick Links -->
+      <div class="col-md-5">
+
+        <!-- Recent Placements -->
+        <div class="card mb-3" style="overflow:hidden;">
+          <div style="padding:16px 20px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;">
+            <div style="font-size:0.9rem;font-weight:700;color:var(--text);">🎉 Recent Placements</div>
+            <a href="{{ url_for('admin_placements') }}" style="font-size:0.78rem;color:var(--blue);">View all →</a>
+          </div>
+          {% if recent_placements %}
+            {% for p in recent_placements %}
+            <div style="padding:12px 20px;border-bottom:1px solid #f8fafc;display:flex;align-items:center;gap:12px;">
+              <div style="width:34px;height:34px;background:#d1fae5;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:0.9rem;flex-shrink:0;">🎓</div>
+              <div style="flex:1;min-width:0;">
+                <div style="font-weight:600;font-size:0.85rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">{{ p.student_name }}</div>
+                <div style="font-size:0.75rem;color:var(--text-3);">{{ p.company_name }} · {{ p.job_title }}</div>
+              </div>
+              <div style="font-size:0.72rem;color:var(--text-3);white-space:nowrap;">{{ p.placed_date }}</div>
+            </div>
+            {% endfor %}
+          {% else %}
+          <div class="empty-state" style="padding:24px;"><div class="icon" style="font-size:1.5rem;">🎉</div><p style="font-size:0.82rem;">No placements yet.</p></div>
+          {% endif %}
+        </div>
+
+        <!-- Quick nav links -->
+        <div class="card">
+          <div style="padding:16px 20px;border-bottom:1px solid var(--border);">
+            <div style="font-size:0.9rem;font-weight:700;color:var(--text);">⚡ Quick Actions</div>
+          </div>
+          <div style="padding:12px;">
+            {% set links = [
+              (url_for('admin_companies'), '🏢', 'Manage Companies', 'Approve, reject, blacklist'),
+              (url_for('admin_students'),  '🎓', 'Manage Students',  'Search, block, delete'),
+              (url_for('admin_positions'), '💼', 'Job Positions',    'Approve or reject drives'),
+              (url_for('admin_applications'), '📄', 'All Applications', 'View placement history'),
+              (url_for('admin_placements'),   '🎉', 'Placements',       'Selected students records'),
+            ] %}
+            {% for href, icon, title, sub in links %}
+            <a href="{{ href }}" style="display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:8px;text-decoration:none;transition:background 0.15s;margin-bottom:2px;" onmouseover="this.style.background='#f8fafc'" onmouseout="this.style.background='transparent'">
+              <span style="font-size:1rem;">{{ icon }}</span>
+              <div>
+                <div style="font-size:0.85rem;font-weight:600;color:var(--text);">{{ title }}</div>
+                <div style="font-size:0.72rem;color:var(--text-3);">{{ sub }}</div>
+              </div>
+              <span style="margin-left:auto;color:var(--text-3);font-size:0.8rem;">→</span>
+            </a>
+            {% endfor %}
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+  </main>
+</div>
+{% endblock %}

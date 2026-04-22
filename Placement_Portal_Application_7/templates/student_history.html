@@ -1,0 +1,109 @@
+{% extends "base.html" %}
+{% block title %}Application History{% endblock %}
+{% block content %}
+<div class="app-layout">
+  <aside class="sidebar">
+    <div class="sidebar-label">Student</div>
+    <div class="sidebar-section">
+      <a href="{{ url_for('student_dashboard') }}" class="sidebar-link"><span class="icon">🏠</span> Dashboard</a>
+      <a href="{{ url_for('student_history') }}"   class="sidebar-link active"><span class="icon">📋</span> My History</a>
+      <a href="{{ url_for('student_profile') }}"   class="sidebar-link"><span class="icon">👤</span> My Profile</a>
+      <a href="{{ url_for('student_notifications') }}" class="sidebar-link">
+        <span class="icon">🔔</span> Notifications
+        {% if notif_count > 0 %}<span class="sidebar-badge">{{ notif_count }}</span>{% endif %}
+      </a>
+    </div>
+  </aside>
+  <main class="main-content">
+
+    <div class="page-title">Application History</div>
+    <div class="page-subtitle">Complete record of all your job applications</div>
+
+    <!-- Placement banner (shown only if placed) -->
+    {% if placement %}
+    <div style="background:linear-gradient(135deg,#064e3b,#065f46);border-radius:14px;padding:24px 28px;margin-bottom:24px;display:flex;align-items:center;gap:20px;">
+      <div style="font-size:2.5rem;">🎉</div>
+      <div>
+        <div style="font-size:0.75rem;color:rgba(255,255,255,0.5);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:2px;">Placed</div>
+        <div style="font-family:'DM Serif Display',serif;font-size:1.3rem;color:#fff;">{{ placement.job_title }} at {{ placement.company_name }}</div>
+        <div style="font-size:0.82rem;color:rgba(255,255,255,0.6);margin-top:3px;">
+          {{ placement.ctc_offered or '' }} · Placed on {{ placement.placed_date }}
+        </div>
+      </div>
+    </div>
+    {% endif %}
+
+    <!-- Stat cards -->
+    <div class="row g-3 mb-4">
+      {% set cards = [
+        (stats.total,       'Applied',     '#1d4ed8', '#eff6ff', '📄'),
+        (stats.shortlisted, 'Shortlisted', '#f59e0b', '#fef3c7', '🎯'),
+        (stats.interview,   'Interview',   '#06b6d4', '#ecfeff', '📅'),
+        (stats.selected,    'Selected',    '#10b981', '#d1fae5', '🎉'),
+        (stats.rejected,    'Rejected',    '#ef4444', '#fee2e2', '❌'),
+      ] %}
+      {% for val, label, color, bg, icon in cards %}
+      <div class="col">
+        <div class="stat-card" style="--accent-color:{{ color }};">
+          <div class="stat-icon" style="background:{{ bg }};">{{ icon }}</div>
+          <div class="stat-number" style="color:{{ color }};">{{ val }}</div>
+          <div class="stat-label">{{ label }}</div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+
+    <!-- Full history table -->
+    {% if apps %}
+    <div class="card" style="overflow:hidden;">
+      <div style="padding:14px 20px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;">
+        <div style="font-size:0.9rem;font-weight:700;color:var(--text);">All Applications</div>
+        <div style="font-size:0.78rem;color:var(--text-3);">{{ apps|length }} total</div>
+      </div>
+      <div class="table-responsive">
+        <table class="table mb-0">
+          <thead>
+            <tr>
+              <th>#</th><th>Company</th><th>Role</th><th>Type</th>
+              <th>CTC</th><th>Location</th><th>Applied On</th>
+              <th>Last Updated</th><th>Status</th>
+            </tr>
+          </thead>
+          <tbody>
+          {% for a in apps %}
+          <tr>
+            <td style="color:var(--text-3);font-size:0.75rem;">{{ loop.index }}</td>
+            <td style="font-weight:600;">{{ a.company_name }}</td>
+            <td>{{ a.job_title }}</td>
+            <td><span class="skill-tag" style="background:#f5f3ff;color:#6d28d9;">{{ a.job_type or '—' }}</span></td>
+            <td style="color:var(--text-2);">{{ a.ctc or '—' }}</td>
+            <td style="color:var(--text-2);">{{ a.location or '—' }}</td>
+            <td style="font-size:0.78rem;color:var(--text-3);">{{ a.applied_date }}</td>
+            <td style="font-size:0.78rem;color:var(--text-3);">{{ a.updated_at[:16] if a.updated_at else '—' }}</td>
+            <td>
+              {% if a.status == 'applied' %}<span class="status-pill s-applied">Applied</span>
+              {% elif a.status == 'shortlisted' %}<span class="status-pill s-shortlisted">🎯 Shortlisted</span>
+              {% elif a.status == 'interview' %}<span class="status-pill s-interview">📅 Interview</span>
+              {% elif a.status == 'selected' %}<span class="status-pill s-selected">🎉 Selected</span>
+              {% elif a.status == 'rejected' %}<span class="status-pill s-rejected">Rejected</span>{% endif %}
+            </td>
+          </tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+    {% else %}
+    <div class="card">
+      <div class="empty-state">
+        <div class="icon">📋</div>
+        <p>No applications yet.<br>
+          <a href="{{ url_for('student_dashboard') }}" style="color:var(--blue);font-weight:600;">Browse open positions →</a>
+        </p>
+      </div>
+    </div>
+    {% endif %}
+
+  </main>
+</div>
+{% endblock %}

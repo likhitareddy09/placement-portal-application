@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block title %}Awaiting Approval{% endblock %}
+{% block content %}
+<div style="min-height:calc(100vh - 56px);display:flex;align-items:center;justify-content:center;background:var(--surface-2);padding:40px 16px;">
+    <div style="width:100%;max-width:480px;">
+
+        <div class="card">
+            <div class="card-body" style="padding:40px;text-align:center;">
+
+                <!-- Icon -->
+                <div style="width:72px;height:72px;background:#fef3c7;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:2rem;margin:0 auto 20px;">⏳</div>
+
+                <!-- Title -->
+                <div style="font-family:'DM Serif Display',serif;font-size:1.6rem;color:var(--text);margin-bottom:8px;">
+                    Waiting for Approval
+                </div>
+
+                <!-- Company name -->
+                <div style="font-size:0.95rem;color:var(--text-2);margin-bottom:24px;line-height:1.6;">
+                    Your company <strong style="color:var(--text);">{{ company_name }}</strong> has been registered
+                    successfully. The admin will review and approve your account shortly.
+                </div>
+
+                <!-- Status timeline -->
+                <div style="background:var(--surface-2);border-radius:10px;padding:16px 20px;text-align:left;margin-bottom:24px;">
+                    <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px;">
+                        <div style="width:28px;height:28px;background:#d1fae5;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:0.85rem;flex-shrink:0;">✓</div>
+                        <div>
+                            <div style="font-size:0.85rem;font-weight:600;color:var(--text);">Registration Submitted</div>
+                            <div style="font-size:0.75rem;color:var(--text-3);">Your company profile has been saved</div>
+                        </div>
+                    </div>
+                    <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px;">
+                        <div style="width:28px;height:28px;background:#fef3c7;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:0.85rem;flex-shrink:0;">⏳</div>
+                        <div>
+                            <div style="font-size:0.85rem;font-weight:600;color:var(--text);">Admin Review</div>
+                            <div style="font-size:0.75rem;color:var(--text-3);">Pending approval from institute admin</div>
+                        </div>
+                    </div>
+                    <div style="display:flex;align-items:center;gap:12px;">
+                        <div style="width:28px;height:28px;background:var(--border);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:0.85rem;flex-shrink:0;color:var(--text-3);">→</div>
+                        <div>
+                            <div style="font-size:0.85rem;font-weight:600;color:var(--text-3);">Access Dashboard</div>
+                            <div style="font-size:0.75rem;color:var(--text-3);">Login once approved to post job positions</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Buttons -->
+                <div style="display:flex;gap:10px;justify-content:center;">
+                    <a href="{{ url_for('login') }}" class="btn btn-primary" style="padding:8px 24px;">
+                        Try Login Again
+                    </a>
+                    <a href="{{ url_for('index') }}" class="btn" style="padding:8px 24px;border:1px solid var(--border);color:var(--text-2);">
+                        Go Home
+                    </a>
+                </div>
+
+            </div>
+        </div>
+
+        <div style="text-align:center;margin-top:16px;font-size:0.78rem;color:var(--text-3);">
+            Contact the placement cell if your account is not approved within 24 hours.
+        </div>
+    </div>
+</div>
+{% endblock %}

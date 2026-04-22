@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}Notifications{% endblock %}
+{% block content %}
+<div class="app-layout">
+  <aside class="sidebar">
+    <div class="sidebar-label">Student</div>
+    <div class="sidebar-section">
+      <a href="{{ url_for('student_dashboard') }}" class="sidebar-link"><span class="icon">🏠</span> Dashboard</a>
+      <a href="{{ url_for('student_profile') }}" class="sidebar-link"><span class="icon">👤</span> My Profile</a>
+      <a href="{{ url_for('student_notifications') }}" class="sidebar-link active"><span class="icon">🔔</span> Notifications</a>
+    </div>
+  </aside>
+  <main class="main-content">
+    <div class="page-title">Notifications</div>
+    <div class="page-subtitle">Status updates on your job applications</div>
+
+    {% if notifs %}
+    <div style="display:flex;flex-direction:column;gap:10px;">
+      {% for n in notifs %}
+      {% if '🎉' in n.message %}{% set accent = '#10b981' %}{% set bg = '#d1fae5' %}{% set icon = '🎉' %}
+      {% elif '🎯' in n.message %}{% set accent = '#1d4ed8' %}{% set bg = '#eff6ff' %}{% set icon = '🎯' %}
+      {% elif '📅' in n.message %}{% set accent = '#f59e0b' %}{% set bg = '#fef3c7' %}{% set icon = '📅' %}
+      {% else %}{% set accent = '#ef4444' %}{% set bg = '#fee2e2' %}{% set icon = '📭' %}{% endif %}
+
+      <div style="background:#fff;border:1px solid var(--border);border-left:4px solid {{ accent }};border-radius:10px;padding:16px 20px;display:flex;align-items:flex-start;gap:14px;">
+        <div style="width:36px;height:36px;background:{{ bg }};border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1rem;flex-shrink:0;">{{ icon }}</div>
+        <div style="flex:1;">
+          <div style="font-size:0.9rem;color:var(--text);line-height:1.5;">{{ n.message }}</div>
+          <div style="font-size:0.72rem;color:var(--text-3);margin-top:4px;">{{ n.created_at }}</div>
+        </div>
+        {% if not n.is_read %}
+        <span style="width:8px;height:8px;background:#1d4ed8;border-radius:50%;flex-shrink:0;margin-top:4px;"></span>
+        {% endif %}
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="card">
+      <div class="empty-state">
+        <div class="icon">🔔</div>
+        <p>No notifications yet.<br>Apply to jobs to start receiving status updates!</p>
+      </div>
+    </div>
+    {% endif %}
+  </main>
+</div>
+{% endblock %}

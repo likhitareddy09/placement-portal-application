@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block title %}Placements{% endblock %}
+{% block content %}
+<div class="app-layout">
+    <aside class="sidebar">
+        <div class="sidebar-label">Main</div>
+        <div class="sidebar-section">
+            <a href="{{ url_for('admin_dashboard') }}" class="sidebar-link"><span class="icon">📊</span> Dashboard</a>
+            <a href="{{ url_for('admin_companies') }}" class="sidebar-link"><span class="icon">🏢</span> Companies</a>
+            <a href="{{ url_for('admin_students') }}" class="sidebar-link"><span class="icon">🎓</span> Students</a>
+        </div>
+        <div class="sidebar-label">Placements</div>
+        <div class="sidebar-section">
+            <a href="{{ url_for('admin_positions') }}" class="sidebar-link"><span class="icon">💼</span> Job Positions</a>
+            <a href="{{ url_for('admin_applications') }}" class="sidebar-link"><span class="icon">📄</span> Applications</a>
+            <a href="{{ url_for('admin_placements') }}" class="sidebar-link active"><span class="icon">🎉</span> Placements</a>
+        </div>
+    </aside>
+    <main class="main-content">
+        <div class="page-title">Placement Records</div>
+        <div class="page-subtitle">All students who have been selected — auto-created on selection</div>
+        <div class="card" style="overflow:hidden;">
+            <div class="table-responsive">
+                <table class="table mb-0">
+                    <thead><tr>
+                        <th>ID</th><th>Student</th><th>Company</th>
+                        <th>Job Title</th><th>CTC Offered</th><th>Placed Date</th>
+                    </tr></thead>
+                    <tbody>
+                    {% for p in placements %}
+                    <tr>
+                        <td style="color:var(--text-3);font-size:0.78rem;">#{{ p.id }}</td>
+                        <td>
+                            <div style="font-weight:600;">{{ p.student_name }}</div>
+                            <div style="font-size:0.75rem;color:var(--text-3);">{{ p.branch }} · CGPA {{ p.cgpa }}</div>
+                        </td>
+                        <td style="font-weight:600;">{{ p.company_name }}</td>
+                        <td>{{ p.job_title }}</td>
+                        <td>{{ p.ctc_offered or '—' }}</td>
+                        <td>
+                            <span class="status-pill s-selected">🎉 {{ p.placed_date }}</span>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr><td colspan="6">
+                        <div class="empty-state">
+                            <div class="icon">🎉</div>
+                            <p>No placements yet. Placements are auto-created when a student's application is marked "Selected".</p>
+                        </div>
+                    </td></tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+</div>
+{% endblock %}

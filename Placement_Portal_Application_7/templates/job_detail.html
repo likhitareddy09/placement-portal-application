@@ -1,0 +1,140 @@
+{% extends "base.html" %}
+{% block title %}{{ position.job_title }}{% endblock %}
+{% block content %}
+<div class="app-layout">
+  <aside class="sidebar">
+    <div class="sidebar-label">Student</div>
+    <div class="sidebar-section">
+      <a href="{{ url_for('student_dashboard') }}" class="sidebar-link"><span class="icon">🏠</span> Dashboard</a>
+      <a href="{{ url_for('student_profile') }}" class="sidebar-link"><span class="icon">👤</span> My Profile</a>
+      <a href="{{ url_for('student_notifications') }}" class="sidebar-link">
+        <span class="icon">🔔</span> Notifications
+        {% if notif_count > 0 %}<span class="sidebar-badge">{{ notif_count }}</span>{% endif %}
+      </a>
+    </div>
+  </aside>
+  <main class="main-content">
+    <a href="{{ url_for('student_dashboard') }}" style="font-size:0.82rem;color:var(--text-3);text-decoration:none;">← Back to Dashboard</a>
+
+    <div class="row g-4 mt-1">
+
+      <!-- Left: Job details -->
+      <div class="col-md-8">
+        <div class="card mb-3">
+          <div class="card-body" style="padding:28px;">
+
+            <!-- Job header -->
+            <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:12px;margin-bottom:20px;">
+              <div>
+                <div style="font-size:0.78rem;color:var(--text-3);font-weight:600;margin-bottom:4px;">
+                  {{ position.company_name }} · {{ position.job_type }}
+                </div>
+                <div style="font-family:'DM Serif Display',serif;font-size:1.6rem;color:var(--text);">{{ position.job_title }}</div>
+              </div>
+              {% if student.skills %}
+                {% if match >= 70 %}<span class="match-badge match-high" style="font-size:0.85rem;padding:5px 14px;">{{ match }}% match</span>
+                {% elif match >= 40 %}<span class="match-badge match-mid" style="font-size:0.85rem;padding:5px 14px;">{{ match }}% match</span>
+                {% else %}<span class="match-badge match-low" style="font-size:0.85rem;padding:5px 14px;">{{ match }}% match</span>{% endif %}
+              {% endif %}
+            </div>
+
+            <!-- Meta grid -->
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:20px;">
+              {% for icon, label, val in [
+                ('📍','Location', position.location or 'Remote'),
+                ('💰','CTC / Package', position.ctc or 'Not disclosed'),
+                ('🎓','Experience', position.experience or 'Fresher'),
+                ('📅','Deadline', position.deadline),
+                ('⭐','Min CGPA', position.min_cgpa or 'No minimum'),
+                ('🏢','Industry', position.industry or '—'),
+              ] %}
+              <div style="background:var(--surface-2);border-radius:8px;padding:12px 14px;">
+                <div style="font-size:0.68rem;color:var(--text-3);font-weight:700;text-transform:uppercase;letter-spacing:0.5px;">{{ icon }} {{ label }}</div>
+                <div style="font-size:0.9rem;color:var(--text);font-weight:600;margin-top:3px;">{{ val }}</div>
+              </div>
+              {% endfor %}
+            </div>
+
+            <!-- Job description -->
+            {% if position.job_description %}
+            <div style="margin-bottom:20px;">
+              <div style="font-size:0.78rem;font-weight:700;color:var(--text-3);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:8px;">Job Description</div>
+              <div style="font-size:0.9rem;color:var(--text-2);line-height:1.7;white-space:pre-line;">{{ position.job_description }}</div>
+            </div>
+            {% endif %}
+
+            <!-- Eligibility -->
+            {% if position.eligibility_criteria %}
+            <div style="background:#fef3c7;border-radius:8px;padding:12px 16px;margin-bottom:20px;">
+              <div style="font-size:0.75rem;font-weight:700;color:#92400e;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:4px;">📋 Eligibility Criteria</div>
+              <div style="font-size:0.88rem;color:#78350f;">{{ position.eligibility_criteria }}</div>
+            </div>
+            {% endif %}
+
+            <!-- Required Skills -->
+            {% if position.required_skills %}
+            <div>
+              <div style="font-size:0.78rem;font-weight:700;color:var(--text-3);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:8px;">Required Skills</div>
+              {% set s_skills = student.skills.split(',') if student.skills else [] %}
+              {% for sk in position.required_skills.split(',') %}
+                {% if sk.strip() in s_skills %}
+                  <span class="skill-tag matched">✓ {{ sk }}</span>
+                {% else %}
+                  <span class="skill-tag missing">{{ sk }}</span>
+                {% endif %}
+              {% endfor %}
+              {% if not student.skills %}
+              <div style="font-size:0.78rem;color:var(--text-3);margin-top:8px;">
+                <a href="{{ url_for('student_profile') }}" style="color:var(--blue);">Add your skills</a> to see which ones match.
+              </div>
+              {% endif %}
+            </div>
+            {% endif %}
+
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: Apply + Company info -->
+      <div class="col-md-4">
+
+        <!-- Apply card -->
+        <div class="card mb-3">
+          <div class="card-body" style="padding:24px;text-align:center;">
+            {% if already_applied %}
+              <div style="font-size:2rem;margin-bottom:8px;">✅</div>
+              <div style="font-weight:700;color:var(--text);margin-bottom:4px;">Already Applied</div>
+              <div style="font-size:0.82rem;color:var(--text-3);margin-bottom:16px;">Check your application status on the dashboard.</div>
+              <a href="{{ url_for('student_dashboard') }}" class="btn btn-sm w-100" style="border:1px solid var(--border);color:var(--text-2);">View My Applications</a>
+            {% else %}
+              <div style="font-size:2rem;margin-bottom:8px;">🚀</div>
+              <div style="font-weight:700;color:var(--text);margin-bottom:4px;">Ready to Apply?</div>
+              <div style="font-size:0.82rem;color:var(--text-3);margin-bottom:16px;">Deadline: <strong>{{ position.deadline }}</strong></div>
+              <form method="POST" action="{{ url_for('apply_drive', pid=position.id) }}">
+                <button class="btn btn-primary w-100" style="padding:10px;">Apply Now →</button>
+              </form>
+            {% endif %}
+          </div>
+        </div>
+
+        <!-- Company info -->
+        <div class="card">
+          <div class="card-body" style="padding:20px;">
+            <div style="font-size:0.78rem;font-weight:700;color:var(--text-3);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:12px;">About {{ position.company_name }}</div>
+            {% if position.industry %}
+            <div style="font-size:0.82rem;color:var(--text-2);margin-bottom:6px;">🏭 {{ position.industry }}</div>
+            {% endif %}
+            {% if position.company_desc %}
+            <div style="font-size:0.82rem;color:var(--text-2);line-height:1.6;margin-bottom:10px;">{{ position.company_desc }}</div>
+            {% endif %}
+            {% if position.website %}
+            <a href="{{ position.website }}" target="_blank" style="font-size:0.82rem;color:var(--blue);">🌐 Visit Website →</a>
+            {% endif %}
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </main>
+</div>
+{% endblock %}

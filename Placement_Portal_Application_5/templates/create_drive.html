@@ -1,0 +1,103 @@
+{% extends "base.html" %}
+{% block title %}Post New Job{% endblock %}
+{% block content %}
+<div class="app-layout">
+  <aside class="sidebar">
+    <div class="sidebar-label">Company</div>
+    <div class="sidebar-section">
+      <a href="{{ url_for('company_dashboard') }}" class="sidebar-link"><span class="icon">📊</span> Dashboard</a>
+      <a href="{{ url_for('create_drive') }}" class="sidebar-link active"><span class="icon">➕</span> Post New Job</a>
+    </div>
+  </aside>
+  <main class="main-content">
+    <a href="{{ url_for('company_dashboard') }}" style="font-size:0.82rem;color:var(--text-3);text-decoration:none;">← Back to Dashboard</a>
+    <div class="page-title" style="margin-top:8px;">Post a New Job Position</div>
+    <div class="page-subtitle">Submitted for admin approval before students can see it</div>
+    <div class="row"><div class="col-md-8">
+      <div class="card"><div class="card-body" style="padding:28px;">
+        <form method="POST">
+
+          <!-- Basic info -->
+          <div style="font-size:0.75rem;font-weight:700;color:var(--text-3);text-transform:uppercase;letter-spacing:0.8px;margin-bottom:12px;">Basic Info</div>
+          <div class="row g-3 mb-4">
+            <div class="col-md-8">
+              <label class="form-label">Job Title *</label>
+              <input type="text" name="job_title" class="form-control" required placeholder="e.g. Software Engineer">
+            </div>
+            <div class="col-md-4">
+              <label class="form-label">Job Type</label>
+              <select name="job_type" class="form-select">
+                <option value="Full-time">Full-time</option>
+                <option value="Internship">Internship</option>
+                <option value="Contract">Contract</option>
+              </select>
+            </div>
+            <div class="col-12">
+              <label class="form-label">Job Description *</label>
+              <textarea name="job_description" class="form-control" rows="4" required
+                        placeholder="Describe the role, responsibilities, and what you're looking for..."></textarea>
+            </div>
+          </div>
+
+          <!-- Compensation & Location -->
+          <div style="font-size:0.75rem;font-weight:700;color:var(--text-3);text-transform:uppercase;letter-spacing:0.8px;margin-bottom:12px;">Compensation & Location</div>
+          <div class="row g-3 mb-4">
+            <div class="col-md-4">
+              <label class="form-label">CTC / Salary</label>
+              <input type="text" name="ctc" class="form-control" placeholder="e.g. 12 LPA or ₹25,000/mo">
+            </div>
+            <div class="col-md-4">
+              <label class="form-label">Location</label>
+              <input type="text" name="location" class="form-control" placeholder="e.g. Bangalore / Remote">
+            </div>
+            <div class="col-md-4">
+              <label class="form-label">Application Deadline *</label>
+              <input type="date" name="deadline" class="form-control" required>
+            </div>
+          </div>
+
+          <!-- Eligibility -->
+          <div style="font-size:0.75rem;font-weight:700;color:var(--text-3);text-transform:uppercase;letter-spacing:0.8px;margin-bottom:12px;">Eligibility Criteria</div>
+          <div class="row g-3 mb-4">
+            <div class="col-md-4">
+              <label class="form-label">Experience Required</label>
+              <select name="experience" class="form-select">
+                <option value="Fresher">Fresher (0 years)</option>
+                <option value="0-1 years">0–1 years</option>
+                <option value="1-2 years">1–2 years</option>
+                <option value="2-3 years">2–3 years</option>
+                <option value="3+ years">3+ years</option>
+              </select>
+            </div>
+            <div class="col-md-4">
+              <label class="form-label">Minimum CGPA</label>
+              <input type="number" name="min_cgpa" step="0.1" min="0" max="10"
+                     class="form-control" placeholder="e.g. 7.0">
+            </div>
+            <div class="col-md-12">
+              <label class="form-label">Other Eligibility Criteria</label>
+              <input type="text" name="eligibility_criteria" class="form-control"
+                     placeholder="e.g. CSE/IT branches only, no backlogs">
+            </div>
+          </div>
+
+          <!-- Required Skills -->
+          <div style="font-size:0.75rem;font-weight:700;color:var(--text-3);text-transform:uppercase;letter-spacing:0.8px;margin-bottom:12px;">Required Skills</div>
+          <div class="skill-selector mb-4">
+            {% for skill in ['Python','Java','C++','C','JavaScript','React','Node.js','SQL','MongoDB',
+                             'Machine Learning','Deep Learning','Data Science','DSA','System Design',
+                             'AWS','Docker','Git','Linux','Computer Networks','Operating Systems',
+                             'DBMS','HTML/CSS','Spring Boot','Django','Flutter','Android Dev',
+                             'Cybersecurity','DevOps','R','Tableau'] %}
+              <input type="checkbox" name="required_skills" value="{{ skill }}" id="rs_{{ loop.index }}">
+              <label for="rs_{{ loop.index }}">{{ skill }}</label>
+            {% endfor %}
+          </div>
+
+          <button type="submit" class="btn btn-primary" style="padding:10px 28px;">Submit for Approval</button>
+        </form>
+      </div></div>
+    </div></div>
+  </main>
+</div>
+{% endblock %}

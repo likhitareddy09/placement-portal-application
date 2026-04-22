@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% block title %}New Drive{% endblock %}
+{% block content %}
+<div class="app-layout">
+    <aside class="sidebar">
+        <div class="sidebar-label">Company</div>
+        <div class="sidebar-section">
+            <a href="{{ url_for('company_dashboard') }}" class="sidebar-link"><span class="icon">📊</span> Dashboard</a>
+            <a href="{{ url_for('create_drive') }}" class="sidebar-link active"><span class="icon">➕</span> New Drive</a>
+        </div>
+    </aside>
+    <main class="main-content">
+        <a href="{{ url_for('company_dashboard') }}" style="font-size:0.82rem;color:var(--text-3);text-decoration:none;">← Back to Dashboard</a>
+        <div class="page-title" style="margin-top:8px;">Create Placement Drive</div>
+        <div class="page-subtitle">Fill in the details — drive will be submitted for admin approval</div>
+        <div class="row"><div class="col-md-8">
+            <div class="card"><div class="card-body" style="padding:28px;">
+                <form method="POST">
+                    <div class="row g-3">
+                        <div class="col-md-8">
+                            <label class="form-label">Job Title *</label>
+                            <input type="text" name="job_title" class="form-control" required placeholder="e.g. Software Engineer">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">CTC / Package</label>
+                            <input type="text" name="ctc" class="form-control" placeholder="e.g. 12 LPA">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Location</label>
+                            <input type="text" name="location" class="form-control" placeholder="e.g. Bangalore">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Application Deadline *</label>
+                            <input type="date" name="deadline" class="form-control" required>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label">Job Description *</label>
+                            <textarea name="job_description" class="form-control" rows="4" required placeholder="Describe the role, responsibilities..."></textarea>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label">Eligibility Criteria</label>
+                            <input type="text" name="eligibility_criteria" class="form-control" placeholder="e.g. CGPA ≥ 7.0, CSE/IT branches only">
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label">Required Skills</label>
+                            <div class="skill-selector">
+                                {% for skill in ['Python','Java','C++','C','JavaScript','React','Node.js','SQL','MongoDB','Machine Learning','Deep Learning','Data Science','DSA','System Design','AWS','Docker','Git','Linux','Computer Networks','Operating Systems','DBMS','HTML/CSS','Spring Boot','Django','Flutter','Android Dev','Cybersecurity','DevOps','R','Tableau'] %}
+                                    <input type="checkbox" name="required_skills" value="{{ skill }}" id="rs_{{ loop.index }}">
+                                    <label for="rs_{{ loop.index }}">{{ skill }}</label>
+                                {% endfor %}
+                            </div>
+                        </div>
+                        <div class="col-12" style="margin-top:8px;">
+                            <button type="submit" class="btn btn-primary" style="padding:9px 24px;">Submit for Approval</button>
+                        </div>
+                    </div>
+                </form>
+            </div></div>
+        </div></div>
+    </main>
+</div>
+{% endblock %}

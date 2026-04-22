@@ -1,0 +1,135 @@
+{% extends "base.html" %}
+{% block title %}Students{% endblock %}
+{% block content %}
+<div class="app-layout">
+  <aside class="sidebar">
+    <div class="sidebar-label">Overview</div>
+    <div class="sidebar-section">
+      <a href="{{ url_for('admin_dashboard') }}" class="sidebar-link"><span class="icon">📊</span> Dashboard</a>
+      <a href="{{ url_for('admin_companies') }}" class="sidebar-link"><span class="icon">🏢</span> Companies</a>
+      <a href="{{ url_for('admin_students') }}" class="sidebar-link active"><span class="icon">🎓</span> Students</a>
+    </div>
+    <div class="sidebar-label">Placements</div>
+    <div class="sidebar-section">
+      <a href="{{ url_for('admin_positions') }}" class="sidebar-link"><span class="icon">💼</span> Job Positions</a>
+      <a href="{{ url_for('admin_applications') }}" class="sidebar-link"><span class="icon">📄</span> Applications</a>
+      <a href="{{ url_for('admin_placements') }}" class="sidebar-link"><span class="icon">🎉</span> Placements</a>
+    </div>
+  </aside>
+  <main class="main-content">
+    <div class="page-title">Students</div>
+    <div class="page-subtitle">Search by name, ID, email or phone · Manage access</div>
+
+    <!-- Search -->
+    <form method="GET" style="margin-bottom:20px;display:flex;gap:8px;max-width:480px;">
+      <div class="search-wrap" style="flex:1;">
+        <input type="text" name="q" value="{{ q }}" class="form-control"
+               placeholder="Search by name, ID, email or phone...">
+      </div>
+      <button class="btn btn-primary" type="submit">Search</button>
+      {% if q %}
+      <a href="{{ url_for('admin_students') }}" class="btn" style="border:1px solid var(--border);color:var(--text-2);">Clear</a>
+      {% endif %}
+    </form>
+
+    <!-- Filter tabs -->
+    {% set filter = request.args.get('filter','all') %}
+    <div style="display:flex;gap:6px;margin-bottom:16px;">
+      {% for f, label in [('all','All Students'),('active','Active'),('blocked','Blocked')] %}
+      <a href="{{ url_for('admin_students', q=q, filter=f) }}"
+         style="padding:5px 14px;border-radius:20px;font-size:0.8rem;font-weight:600;text-decoration:none;
+                {% if filter == f %}background:var(--blue);color:#fff;{% else %}background:var(--surface);border:1px solid var(--border);color:var(--text-2);{% endif %}">
+        {{ label }}
+      </a>
+      {% endfor %}
+    </div>
+
+    <div class="card" style="overflow:hidden;">
+      <div class="table-responsive">
+        <table class="table mb-0">
+          <thead>
+            <tr>
+              <th>ID</th><th>Student</th><th>Branch</th><th>CGPA</th>
+              <th>Skills</th><th>Resume</th><th>Registered</th><th>Status</th><th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+          {% for s in students %}
+          {% if filter == 'all'
+              or (filter == 'active'   and s.is_active == 1)
+              or (filter == 'blocked'  and s.is_active == 0) %}
+          <tr>
+            <td style="color:var(--text-3);font-size:0.75rem;">#{{ s.id }}</td>
+            <td>
+              <div style="font-weight:600;">{{ s.name }}</div>
+              <div style="font-size:0.75rem;color:var(--text-3);">{{ s.email }}</div>
+              {% if s.phone %}<div style="font-size:0.72rem;color:var(--text-3);">📞 {{ s.phone }}</div>{% endif %}
+            </td>
+            <td>{{ s.branch or '—' }}</td>
+            <td>
+              {% if s.cgpa %}
+                <span style="font-weight:600;color:{% if s.cgpa >= 8 %}#065f46{% elif s.cgpa >= 6 %}#92400e{% else %}#991b1b{% endif %};">
+                  {{ s.cgpa }}
+                </span>
+              {% else %}—{% endif %}
+            </td>
+            <td>
+              {% if s.skills %}
+                {% for sk in s.skills.split(',')[:3] %}<span class="skill-tag">{{ sk }}</span>{% endfor %}
+                {% if s.skills.split(',')|length > 3 %}
+                  <span style="font-size:0.7rem;color:var(--text-3);">+{{ s.skills.split(',')|length - 3 }}</span>
+                {% endif %}
+              {% else %}<span style="color:var(--text-3);">—</span>{% endif %}
+            </td>
+            <td>
+              {% if s.resume_filename %}
+                <a href="{{ url_for('static', filename='uploads/' + s.resume_filename) }}" target="_blank"
+                   style="font-size:0.75rem;color:var(--blue);">📄 File</a>
+              {% elif s.resume_link %}
+                <a href="{{ s.resume_link }}" target="_blank"
+                   style="font-size:0.75rem;color:var(--blue);">🔗 Link</a>
+              {% else %}
+                <span style="color:var(--text-3);font-size:0.75rem;">—</span>
+              {% endif %}
+            </td>
+            <td style="font-size:0.78rem;color:var(--text-3);">{{ s.created_at[:10] if s.created_at else '—' }}</td>
+            <td>
+              {% if s.is_active %}<span class="status-pill s-approved">Active</span>
+              {% else %}<span class="status-pill s-rejected">Blocked</span>{% endif %}
+            </td>
+            <td>
+              <div style="display:flex;gap:5px;">
+                {% if s.is_active %}
+                  <form method="POST" action="{{ url_for('admin_student_action', sid=s.id) }}">
+                    <input type="hidden" name="action" value="blacklist">
+                    <button class="btn btn-xs" style="background:#fef3c7;color:#92400e;border:none;">Block</button>
+                  </form>
+                {% else %}
+                  <form method="POST" action="{{ url_for('admin_student_action', sid=s.id) }}">
+                    <input type="hidden" name="action" value="activate">
+                    <button class="btn btn-xs" style="background:#d1fae5;color:#065f46;border:none;">Activate</button>
+                  </form>
+                {% endif %}
+                <form method="POST" action="{{ url_for('admin_student_action', sid=s.id) }}"
+                      onsubmit="return confirm('Delete {{ s.name }}?')">
+                  <input type="hidden" name="action" value="delete">
+                  <button class="btn btn-xs" style="background:#fee2e2;color:#991b1b;border:none;">Delete</button>
+                </form>
+              </div>
+            </td>
+          </tr>
+          {% endif %}
+          {% else %}
+          <tr><td colspan="9">
+            <div class="empty-state"><div class="icon">🎓</div>
+              <p>{% if q %}No students matching "{{ q }}".{% else %}No students registered yet.{% endif %}</p>
+            </div>
+          </td></tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+</div>
+{% endblock %}

@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block title %}Edit Drive{% endblock %}
+{% block content %}
+<div class="app-layout">
+    <aside class="sidebar">
+        <div class="sidebar-label">Company</div>
+        <div class="sidebar-section">
+            <a href="{{ url_for('company_dashboard') }}" class="sidebar-link"><span class="icon">📊</span> Dashboard</a>
+            <a href="{{ url_for('create_drive') }}" class="sidebar-link"><span class="icon">➕</span> New Drive</a>
+        </div>
+    </aside>
+    <main class="main-content">
+        <a href="{{ url_for('company_dashboard') }}" style="font-size:0.82rem;color:var(--text-3);text-decoration:none;">← Back to Dashboard</a>
+        <div class="page-title" style="margin-top:8px;">Edit Drive</div>
+        <div class="page-subtitle">Editing resets status to pending — will need re-approval</div>
+        <div class="row"><div class="col-md-8">
+            <div class="card"><div class="card-body" style="padding:28px;">
+                <form method="POST">
+                    <div class="row g-3">
+                        <div class="col-md-8">
+                            <label class="form-label">Job Title *</label>
+                            <input type="text" name="job_title" class="form-control" required value="{{ drive.job_title }}">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">CTC / Package</label>
+                            <input type="text" name="ctc" class="form-control" value="{{ drive.ctc or '' }}">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Location</label>
+                            <input type="text" name="location" class="form-control" value="{{ drive.location or '' }}">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Application Deadline *</label>
+                            <input type="date" name="deadline" class="form-control" required value="{{ drive.deadline }}">
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label">Job Description *</label>
+                            <textarea name="job_description" class="form-control" rows="4" required>{{ drive.job_description }}</textarea>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label">Eligibility Criteria</label>
+                            <input type="text" name="eligibility_criteria" class="form-control" value="{{ drive.eligibility_criteria or '' }}">
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label">Required Skills</label>
+                            <div class="skill-selector">
+                                {% set current_skills = drive.required_skills.split(',') if drive.required_skills else [] %}
+                                {% for skill in ['Python','Java','C++','C','JavaScript','React','Node.js','SQL','MongoDB','Machine Learning','Deep Learning','Data Science','DSA','System Design','AWS','Docker','Git','Linux','Computer Networks','Operating Systems','DBMS','HTML/CSS','Spring Boot','Django','Flutter','Android Dev','Cybersecurity','DevOps','R','Tableau'] %}
+                                    <input type="checkbox" name="required_skills" value="{{ skill }}" id="rs_{{ loop.index }}"
+                                        {% if skill in current_skills %}checked{% endif %}>
+                                    <label for="rs_{{ loop.index }}">{{ skill }}</label>
+                                {% endfor %}
+                            </div>
+                        </div>
+                        <div class="col-12" style="margin-top:8px;display:flex;gap:10px;">
+                            <button type="submit" class="btn btn-primary" style="padding:9px 24px;">Update Drive</button>
+                            <a href="{{ url_for('company_dashboard') }}" class="btn" style="border:1px solid var(--border);color:var(--text-2);">Cancel</a>
+                        </div>
+                    </div>
+                </form>
+            </div></div>
+        </div></div>
+    </main>
+</div>
+{% endblock %}

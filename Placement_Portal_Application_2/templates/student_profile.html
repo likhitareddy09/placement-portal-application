@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% block title %}My Profile{% endblock %}
+{% block content %}
+<div class="app-layout">
+    <aside class="sidebar">
+        <div class="sidebar-label">Student</div>
+        <div class="sidebar-section">
+            <a href="{{ url_for('student_dashboard') }}" class="sidebar-link"><span class="icon">🏠</span> Dashboard</a>
+            <a href="{{ url_for('student_profile') }}" class="sidebar-link active"><span class="icon">👤</span> My Profile</a>
+            <a href="{{ url_for('student_notifications') }}" class="sidebar-link"><span class="icon">🔔</span> Notifications</a>
+        </div>
+    </aside>
+    <main class="main-content">
+        <div class="page-title">My Profile</div>
+        <div class="page-subtitle">Update your details, skills and resume</div>
+        <div class="row">
+            <div class="col-md-8">
+                <div class="card"><div class="card-body" style="padding:28px;">
+                    <form method="POST" enctype="multipart/form-data">
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label">Full Name *</label>
+                                <input type="text" name="name" class="form-control" required value="{{ student.name }}">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Email *</label>
+                                <input type="email" name="email" class="form-control" required value="{{ student.email or '' }}">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Phone</label>
+                                <input type="text" name="phone" class="form-control" value="{{ student.phone or '' }}">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Branch</label>
+                                <select name="branch" class="form-select">
+                                    {% for b in ['Computer Science','Information Technology','Electronics & Communication','Mechanical Engineering','Civil Engineering','Electrical Engineering','Data Science','AI & ML'] %}
+                                        <option {% if student.branch == b %}selected{% endif %}>{{ b }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label">CGPA</label>
+                                <input type="number" name="cgpa" step="0.01" min="0" max="10" class="form-control" value="{{ student.cgpa or '' }}">
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label">Skills</label>
+                                <div class="skill-selector">
+                                    {% set current_skills = student.skills.split(',') if student.skills else [] %}
+                                    {% for skill in ['Python','Java','C++','C','JavaScript','React','Node.js','SQL','MongoDB','Machine Learning','Deep Learning','Data Science','DSA','System Design','AWS','Docker','Git','Linux','Computer Networks','Operating Systems','DBMS','HTML/CSS','Spring Boot','Django','Flutter','Android Dev','Cybersecurity','DevOps','R','Tableau'] %}
+                                        <input type="checkbox" name="skills" value="{{ skill }}" id="p_{{ loop.index }}"
+                                            {% if skill in current_skills %}checked{% endif %}>
+                                        <label for="p_{{ loop.index }}">{{ skill }}</label>
+                                    {% endfor %}
+                                </div>
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label">Upload Resume</label>
+                                <input type="file" name="resume_file" class="form-control" accept=".pdf,.doc,.docx">
+                                {% if student.resume_filename %}
+                                    <div class="form-text">Current: <a href="{{ url_for('static', filename='uploads/' + student.resume_filename) }}" target="_blank" style="color:var(--blue);">{{ student.resume_filename }}</a></div>
+                                {% endif %}
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label">Resume Link</label>
+                                <input type="url" name="resume_link" class="form-control" value="{{ student.resume_link or '' }}" placeholder="https://drive.google.com/...">
+                            </div>
+                            <div class="col-12" style="margin-top:8px;display:flex;gap:10px;">
+                                <button type="submit" class="btn btn-primary">Save Changes</button>
+                                <a href="{{ url_for('student_dashboard') }}" class="btn" style="border:1px solid var(--border);color:var(--text-2);">Cancel</a>
+                            </div>
+                        </div>
+                    </form>
+                </div></div>
+            </div>
+        </div>
+    </main>
+</div>
+{% endblock %}

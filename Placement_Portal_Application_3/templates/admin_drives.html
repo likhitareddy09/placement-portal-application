@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% block title %}Drives{% endblock %}
+{% block content %}
+<div class="app-layout">
+    <aside class="sidebar">
+        <div class="sidebar-label">Main</div>
+        <div class="sidebar-section">
+            <a href="{{ url_for('admin_dashboard') }}" class="sidebar-link"><span class="icon">📊</span> Dashboard</a>
+            <a href="{{ url_for('admin_companies') }}" class="sidebar-link"><span class="icon">🏢</span> Companies</a>
+            <a href="{{ url_for('admin_students') }}" class="sidebar-link"><span class="icon">🎓</span> Students</a>
+        </div>
+        <div class="sidebar-label">Placements</div>
+        <div class="sidebar-section">
+            <a href="{{ url_for('admin_drives') }}" class="sidebar-link active"><span class="icon">📋</span> Drives</a>
+            <a href="{{ url_for('admin_applications') }}" class="sidebar-link"><span class="icon">📄</span> Applications</a>
+        </div>
+    </aside>
+    <main class="main-content">
+        <div class="page-title">Placement Drives</div>
+        <div class="page-subtitle">Approve or reject drives submitted by companies</div>
+        <div class="card" style="overflow:hidden;">
+            <div class="table-responsive">
+                <table class="table mb-0">
+                    <thead><tr><th>ID</th><th>Company</th><th>Role</th><th>CTC</th><th>Location</th><th>Deadline</th><th>Skills</th><th>Status</th><th>Action</th></tr></thead>
+                    <tbody>
+                    {% for d in drives %}
+                    <tr>
+                        <td style="color:var(--text-3);font-size:0.78rem;">#{{ d.id }}</td>
+                        <td style="font-weight:600;">{{ d.company_name }}</td>
+                        <td>{{ d.job_title }}</td>
+                        <td>{{ d.ctc or '—' }}</td>
+                        <td>{{ d.location or '—' }}</td>
+                        <td>{{ d.deadline }}</td>
+                        <td>
+                            {% if d.required_skills %}
+                                {% for sk in d.required_skills.split(',')[:2] %}<span class="skill-tag">{{ sk }}</span>{% endfor %}
+                            {% else %}—{% endif %}
+                        </td>
+                        <td>
+                            {% if d.status == 'approved' %}<span class="status-pill s-approved">Approved</span>
+                            {% elif d.status == 'pending' %}<span class="status-pill s-pending">Pending</span>
+                            {% elif d.status == 'closed' %}<span class="status-pill s-closed">Closed</span>
+                            {% else %}<span class="status-pill s-rejected">Rejected</span>{% endif %}
+                        </td>
+                        <td>
+                            {% if d.status == 'pending' %}
+                            <div style="display:flex;gap:6px;">
+                                <form method="POST" action="{{ url_for('admin_drive_action', did=d.id) }}">
+                                    <input type="hidden" name="action" value="approve">
+                                    <button class="btn btn-xs btn-primary">Approve</button>
+                                </form>
+                                <form method="POST" action="{{ url_for('admin_drive_action', did=d.id) }}">
+                                    <input type="hidden" name="action" value="reject">
+                                    <button class="btn btn-xs" style="background:#fee2e2;color:#991b1b;border:none;">Reject</button>
+                                </form>
+                            </div>
+                            {% else %}<span style="color:var(--text-3);font-size:0.78rem;">—</span>{% endif %}
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr><td colspan="9"><div class="empty-state"><div class="icon">📋</div><p>No drives found.</p></div></td></tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+</div>
+{% endblock %}

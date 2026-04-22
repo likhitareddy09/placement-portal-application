@@ -1,0 +1,171 @@
+{% extends "base.html" %}
+{% block title %}{{ student.name }} — Admin View{% endblock %}
+{% block content %}
+<div class="app-layout">
+  <aside class="sidebar">
+    <div class="sidebar-label">Overview</div>
+    <div class="sidebar-section">
+      <a href="{{ url_for('admin_dashboard') }}"   class="sidebar-link"><span class="icon">📊</span> Dashboard</a>
+      <a href="{{ url_for('admin_companies') }}"   class="sidebar-link"><span class="icon">🏢</span> Companies</a>
+      <a href="{{ url_for('admin_students') }}"    class="sidebar-link active"><span class="icon">🎓</span> Students</a>
+    </div>
+    <div class="sidebar-label">Placements</div>
+    <div class="sidebar-section">
+      <a href="{{ url_for('admin_positions') }}"   class="sidebar-link"><span class="icon">💼</span> Job Positions</a>
+      <a href="{{ url_for('admin_applications') }}" class="sidebar-link"><span class="icon">📄</span> Applications</a>
+      <a href="{{ url_for('admin_placements') }}"  class="sidebar-link"><span class="icon">🎉</span> Placements</a>
+    </div>
+  </aside>
+  <main class="main-content">
+
+    <a href="{{ url_for('admin_students') }}" style="font-size:0.82rem;color:var(--text-3);text-decoration:none;">← Back to Students</a>
+
+    <div class="row g-4 mt-1">
+
+      <!-- Left: Student card -->
+      <div class="col-md-4">
+        <div class="card mb-3">
+          <div style="background:var(--navy);border-radius:12px 12px 0 0;padding:28px 24px;text-align:center;">
+            <div style="width:64px;height:64px;background:rgba(255,255,255,0.1);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1.8rem;margin:0 auto 12px;">🎓</div>
+            <div style="font-family:'DM Serif Display',serif;font-size:1.3rem;color:#fff;">{{ student.name }}</div>
+            <div style="font-size:0.78rem;color:rgba(255,255,255,0.45);margin-top:3px;">{{ student.branch or 'No branch' }}</div>
+            <div style="margin-top:10px;">
+              {% if student.is_active %}
+                <span class="status-pill s-approved" style="font-size:0.7rem;">Active</span>
+              {% else %}
+                <span class="status-pill s-rejected" style="font-size:0.7rem;">Blocked</span>
+              {% endif %}
+            </div>
+          </div>
+          <div class="card-body" style="padding:20px;">
+            {% for icon, label, val in [
+              ('🪪', 'Student ID',      '#' ~ student.id),
+              ('📧', 'Email',           student.email),
+              ('📞', 'Phone',           student.phone),
+              ('⭐', 'CGPA',            student.cgpa),
+              ('🎓', 'Graduation Year', student.graduation_year),
+              ('📅', 'Registered',      student.created_at[:10] if student.created_at else '—'),
+            ] %}
+            {% if val and val != 'None' %}
+            <div style="display:flex;gap:10px;padding:8px 0;border-bottom:1px solid #f8fafc;">
+              <span>{{ icon }}</span>
+              <div>
+                <div style="font-size:0.68rem;color:var(--text-3);font-weight:700;text-transform:uppercase;">{{ label }}</div>
+                <div style="font-size:0.86rem;color:var(--text);">{{ val }}</div>
+              </div>
+            </div>
+            {% endif %}
+            {% endfor %}
+
+            <!-- Resume -->
+            <div style="margin-top:14px;">
+              <div style="font-size:0.68rem;color:var(--text-3);font-weight:700;text-transform:uppercase;margin-bottom:8px;">Resume</div>
+              {% if student.resume_filename %}
+                <a href="{{ url_for('static', filename='uploads/' ~ student.resume_filename) }}"
+                   target="_blank" class="btn btn-sm btn-primary w-100 mb-2">📄 Download File</a>
+              {% endif %}
+              {% if student.resume_link %}
+                <a href="{{ student.resume_link }}" target="_blank"
+                   class="btn btn-sm w-100" style="border:1px solid var(--border);color:var(--text-2);">🔗 Resume Link</a>
+              {% endif %}
+              {% if not student.resume_filename and not student.resume_link %}
+                <div style="font-size:0.82rem;color:var(--text-3);">No resume uploaded.</div>
+              {% endif %}
+            </div>
+
+            <!-- Admin actions -->
+            <div style="margin-top:16px;padding-top:14px;border-top:1px solid var(--border);">
+              <div style="font-size:0.68rem;color:var(--text-3);font-weight:700;text-transform:uppercase;margin-bottom:8px;">Admin Actions</div>
+              <div style="display:flex;gap:6px;">
+                {% if student.is_active %}
+                  <form method="POST" action="{{ url_for('admin_student_action', sid=student.id) }}">
+                    <input type="hidden" name="action" value="blacklist">
+                    <button class="btn btn-sm" style="background:#fef3c7;color:#92400e;border:none;">Block</button>
+                  </form>
+                {% else %}
+                  <form method="POST" action="{{ url_for('admin_student_action', sid=student.id) }}">
+                    <input type="hidden" name="action" value="activate">
+                    <button class="btn btn-sm" style="background:#d1fae5;color:#065f46;border:none;">Activate</button>
+                  </form>
+                {% endif %}
+                <form method="POST" action="{{ url_for('admin_student_action', sid=student.id) }}"
+                      onsubmit="return confirm('Delete {{ student.name }}?')">
+                  <input type="hidden" name="action" value="delete">
+                  <button class="btn btn-sm" style="background:#fee2e2;color:#991b1b;border:none;">Delete</button>
+                </form>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: Skills + full history -->
+      <div class="col-md-8">
+
+        <!-- Placement badge -->
+        {% if placement %}
+        <div style="background:linear-gradient(135deg,#064e3b,#065f46);border-radius:12px;padding:18px 22px;margin-bottom:16px;display:flex;align-items:center;gap:16px;">
+          <div style="font-size:2rem;">🎉</div>
+          <div>
+            <div style="font-size:0.72rem;color:rgba(255,255,255,0.5);text-transform:uppercase;letter-spacing:0.5px;">Placed</div>
+            <div style="font-size:1rem;font-weight:700;color:#fff;">{{ placement.job_title }} — {{ placement.company_name }}</div>
+            <div style="font-size:0.78rem;color:rgba(255,255,255,0.5);">{{ placement.ctc_offered or '' }} · {{ placement.placed_date }}</div>
+          </div>
+        </div>
+        {% endif %}
+
+        <!-- Skills -->
+        <div class="card mb-3">
+          <div class="card-body" style="padding:18px 20px;">
+            <div style="font-size:0.85rem;font-weight:700;color:var(--text);margin-bottom:10px;">🛠️ Skills</div>
+            {% if student.skills %}
+              {% for sk in student.skills.split(',') %}<span class="skill-tag">{{ sk }}</span>{% endfor %}
+            {% else %}
+              <div style="color:var(--text-3);font-size:0.85rem;">No skills listed.</div>
+            {% endif %}
+          </div>
+        </div>
+
+        <!-- Full application history -->
+        <div class="card" style="overflow:hidden;">
+          <div style="padding:14px 20px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;">
+            <div style="font-size:0.9rem;font-weight:700;color:var(--text);">📄 Complete Application History</div>
+            <div style="font-size:0.78rem;color:var(--text-3);">{{ apps|length }} application{{ 's' if apps|length != 1 }}</div>
+          </div>
+          {% if apps %}
+          <div class="table-responsive">
+            <table class="table mb-0">
+              <thead>
+                <tr><th>Company</th><th>Role</th><th>Type</th><th>CTC</th><th>Applied</th><th>Updated</th><th>Status</th></tr>
+              </thead>
+              <tbody>
+              {% for a in apps %}
+              <tr>
+                <td style="font-weight:600;">{{ a.company_name }}</td>
+                <td>{{ a.job_title }}</td>
+                <td><span class="skill-tag" style="background:#f5f3ff;color:#6d28d9;">{{ a.job_type or '—' }}</span></td>
+                <td style="color:var(--text-2);">{{ a.ctc or '—' }}</td>
+                <td style="font-size:0.78rem;color:var(--text-3);">{{ a.applied_date }}</td>
+                <td style="font-size:0.78rem;color:var(--text-3);">{{ a.updated_at[:10] if a.updated_at else '—' }}</td>
+                <td>
+                  {% if a.status == 'applied' %}<span class="status-pill s-applied">Applied</span>
+                  {% elif a.status == 'shortlisted' %}<span class="status-pill s-shortlisted">🎯 Shortlisted</span>
+                  {% elif a.status == 'interview' %}<span class="status-pill s-interview">📅 Interview</span>
+                  {% elif a.status == 'selected' %}<span class="status-pill s-selected">🎉 Selected</span>
+                  {% elif a.status == 'rejected' %}<span class="status-pill s-rejected">Rejected</span>{% endif %}
+                </td>
+              </tr>
+              {% endfor %}
+              </tbody>
+            </table>
+          </div>
+          {% else %}
+          <div class="empty-state" style="padding:32px;"><div class="icon">📄</div><p style="font-size:0.85rem;">No applications found.</p></div>
+          {% endif %}
+        </div>
+
+      </div>
+    </div>
+  </main>
+</div>
+{% endblock %}

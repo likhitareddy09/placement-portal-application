@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+{% block title %}Student Register{% endblock %}
+{% block content %}
+<div style="min-height:calc(100vh - 56px);background:var(--surface-2);padding:40px 16px;">
+<div class="row justify-content-center">
+    <div class="col-md-7">
+        <div style="text-align:center;margin-bottom:28px;">
+            <div style="font-family:'DM Serif Display',serif;font-size:1.8rem;color:var(--text);">Create your account</div>
+            <div style="font-size:0.88rem;color:var(--text-2);margin-top:4px;">Join Nexford's placement network</div>
+        </div>
+        <div class="card"><div class="card-body" style="padding:32px;">
+            <form method="POST" enctype="multipart/form-data">
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label class="form-label">Full Name *</label>
+                        <input type="text" name="name" class="form-control" required minlength="2" placeholder="John Doe">
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Username *</label>
+                        <input type="text" name="username" class="form-control" required minlength="3" placeholder="johndoe">
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Email *</label>
+                        <input type="email" name="email" class="form-control" required placeholder="john@example.com">
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Phone</label>
+                        <input type="text" name="phone" class="form-control" pattern="[0-9]{10}" placeholder="10-digit number">
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Branch *</label>
+                        <select name="branch" class="form-select" required>
+                            <option value="">Select branch</option>
+                            <option>Computer Science</option>
+                            <option>Information Technology</option>
+                            <option>Electronics & Communication</option>
+                            <option>Mechanical Engineering</option>
+                            <option>Civil Engineering</option>
+                            <option>Electrical Engineering</option>
+                            <option>Data Science</option>
+                            <option>AI & ML</option>
+                        </select>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">CGPA</label>
+                        <input type="number" name="cgpa" step="0.01" min="0" max="10" class="form-control" placeholder="e.g. 8.5">
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label">Your Skills</label>
+                        <div class="skill-selector">
+                            {% for skill in ['Python','Java','C++','C','JavaScript','React','Node.js','SQL','MongoDB','Machine Learning','Deep Learning','Data Science','DSA','System Design','AWS','Docker','Git','Linux','Computer Networks','Operating Systems','DBMS','HTML/CSS','Spring Boot','Django','Flutter','Android Dev','Cybersecurity','DevOps','R','Tableau'] %}
+                                <input type="checkbox" name="skills" value="{{ skill }}" id="s_{{ loop.index }}">
+                                <label for="s_{{ loop.index }}">{{ skill }}</label>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label">Upload Resume <span style="color:var(--text-3);font-weight:400;">(PDF/DOC, max 5MB)</span></label>
+                        <input type="file" name="resume_file" class="form-control" accept=".pdf,.doc,.docx">
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label">Resume Link <span style="color:var(--text-3);font-weight:400;">(Google Drive / LinkedIn)</span></label>
+                        <input type="url" name="resume_link" class="form-control" placeholder="https://...">
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Password * <span style="color:var(--text-3);font-weight:400;">(min 6 chars)</span></label>
+                        <input type="password" name="password" class="form-control" required minlength="6">
+                    </div>
+                    <div class="col-12" style="margin-top:8px;">
+                        <button type="submit" class="btn btn-primary w-100" style="padding:10px;">Create Account</button>
+                    </div>
+                </div>
+            </form>
+        </div></div>
+        <div style="text-align:center;margin-top:16px;font-size:0.85rem;color:var(--text-2);">
+            Already registered? <a href="{{ url_for('login') }}" style="color:var(--blue);font-weight:600;">Sign in</a>
+        </div>
+    </div>
+</div>
+</div>
+{% endblock %}

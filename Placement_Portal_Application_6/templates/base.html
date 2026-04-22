@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}PlaceIt{% endblock %} — Nexford Institute</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=DM+Serif+Display&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --navy: #0a1628;
+            --navy-mid: #112240;
+            --blue: #1d4ed8;
+            --blue-light: #3b82f6;
+            --accent: #06b6d4;
+            --green: #10b981;
+            --amber: #f59e0b;
+            --red: #ef4444;
+            --surface: #ffffff;
+            --surface-2: #f8fafc;
+            --border: #e2e8f0;
+            --text: #0f172a;
+            --text-2: #475569;
+            --text-3: #94a3b8;
+            --sidebar-w: 240px;
+        }
+        * { font-family: 'DM Sans', sans-serif; box-sizing: border-box; }
+        body { background: var(--surface-2); color: var(--text); margin: 0; }
+
+        /* ── TOPBAR ── */
+        .topbar {
+            background: var(--navy);
+            height: 56px;
+            display: flex;
+            align-items: center;
+            padding: 0 24px;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            border-bottom: 1px solid rgba(255,255,255,0.06);
+        }
+        .topbar-brand {
+            font-family: 'DM Serif Display', serif;
+            font-size: 1.35rem;
+            color: #fff;
+            text-decoration: none;
+            letter-spacing: -0.3px;
+        }
+        .topbar-brand span { color: var(--accent); }
+        .topbar-college {
+            font-size: 0.72rem;
+            color: rgba(255,255,255,0.4);
+            margin-left: 12px;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+            border-left: 1px solid rgba(255,255,255,0.15);
+            padding-left: 12px;
+        }
+        .topbar-right { margin-left: auto; display: flex; align-items: center; gap: 16px; }
+        .topbar-user { font-size: 0.82rem; color: rgba(255,255,255,0.6); }
+        .topbar-role {
+            font-size: 0.68rem;
+            background: rgba(6,182,212,0.15);
+            color: var(--accent);
+            border: 1px solid rgba(6,182,212,0.3);
+            border-radius: 20px;
+            padding: 2px 10px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            font-weight: 600;
+        }
+        .btn-logout {
+            font-size: 0.78rem;
+            color: rgba(255,255,255,0.5);
+            background: rgba(255,255,255,0.06);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 6px;
+            padding: 4px 12px;
+            text-decoration: none;
+            transition: all 0.15s;
+        }
+        .btn-logout:hover { background: rgba(255,255,255,0.12); color: #fff; }
+        .notif-btn {
+            position: relative;
+            color: rgba(255,255,255,0.5);
+            text-decoration: none;
+            font-size: 1.1rem;
+            transition: color 0.15s;
+        }
+        .notif-btn:hover { color: #fff; }
+        .notif-dot {
+            position: absolute;
+            top: -3px; right: -4px;
+            width: 8px; height: 8px;
+            background: var(--red);
+            border-radius: 50%;
+            border: 1px solid var(--navy);
+        }
+
+        /* ── LAYOUT ── */
+        .app-layout { display: flex; min-height: calc(100vh - 56px); }
+
+        /* ── SIDEBAR ── */
+        .sidebar {
+            width: var(--sidebar-w);
+            background: var(--surface);
+            border-right: 1px solid var(--border);
+            padding: 20px 0;
+            flex-shrink: 0;
+            position: sticky;
+            top: 56px;
+            height: calc(100vh - 56px);
+            overflow-y: auto;
+        }
+        .sidebar-section {
+            padding: 0 12px;
+            margin-bottom: 4px;
+        }
+        .sidebar-label {
+            font-size: 0.65rem;
+            font-weight: 700;
+            color: var(--text-3);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            padding: 12px 12px 6px;
+        }
+        .sidebar-link {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 8px 12px;
+            border-radius: 8px;
+            font-size: 0.87rem;
+            font-weight: 500;
+            color: var(--text-2);
+            text-decoration: none;
+            transition: all 0.15s;
+            margin-bottom: 2px;
+        }
+        .sidebar-link:hover { background: var(--surface-2); color: var(--text); }
+        .sidebar-link.active { background: #eff6ff; color: var(--blue); font-weight: 600; }
+        .sidebar-link .icon { font-size: 1rem; width: 20px; text-align: center; }
+        .sidebar-badge {
+            margin-left: auto;
+            background: var(--red);
+            color: #fff;
+            border-radius: 10px;
+            font-size: 0.68rem;
+            font-weight: 700;
+            padding: 1px 6px;
+        }
+
+        /* ── MAIN CONTENT ── */
+        .main-content { flex: 1; padding: 32px 36px; min-width: 0; }
+        .page-title {
+            font-family: 'DM Serif Display', serif;
+            font-size: 1.75rem;
+            color: var(--text);
+            margin-bottom: 4px;
+            letter-spacing: -0.3px;
+        }
+        .page-subtitle { font-size: 0.88rem; color: var(--text-2); margin-bottom: 28px; }
+
+        /* ── CARDS ── */
+        .card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+            transition: box-shadow 0.2s;
+        }
+        .card:hover { box-shadow: 0 4px 12px rgba(0,0,0,0.08); }
+        .card-body { padding: 20px; }
+
+        /* ── STAT CARDS ── */
+        .stat-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 20px 24px;
+            position: relative;
+            overflow: hidden;
+        }
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0;
+            height: 3px;
+            background: var(--accent-color, var(--blue));
+            border-radius: 12px 12px 0 0;
+        }
+        .stat-icon {
+            width: 40px; height: 40px;
+            border-radius: 10px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1.2rem;
+            margin-bottom: 12px;
+        }
+        .stat-number { font-size: 2rem; font-weight: 700; line-height: 1; color: var(--text); }
+        .stat-label { font-size: 0.82rem; color: var(--text-2); margin-top: 4px; font-weight: 500; }
+        .stat-sub { font-size: 0.75rem; color: var(--text-3); margin-top: 2px; }
+
+        /* ── DRIVE CARDS ── */
+        .drive-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 20px;
+            height: 100%;
+            transition: all 0.2s;
+            position: relative;
+        }
+        .drive-card:hover { box-shadow: 0 4px 16px rgba(0,0,0,0.1); transform: translateY(-1px); }
+        .drive-card .company { font-size: 0.8rem; color: var(--text-3); font-weight: 500; margin-bottom: 4px; }
+        .drive-card .title { font-size: 1.05rem; font-weight: 700; color: var(--text); margin-bottom: 8px; }
+        .drive-meta { display: flex; gap: 12px; flex-wrap: wrap; margin: 10px 0; }
+        .drive-meta span { font-size: 0.78rem; color: var(--text-2); }
+        .drive-meta .meta-icon { margin-right: 3px; }
+
+        /* ── MATCH BADGE ── */
+        .match-badge {
+            font-size: 0.75rem; font-weight: 700;
+            border-radius: 20px; padding: 3px 10px;
+            letter-spacing: 0.3px;
+        }
+        .match-high { background: #d1fae5; color: #065f46; }
+        .match-mid  { background: #fef3c7; color: #92400e; }
+        .match-low  { background: #fee2e2; color: #991b1b; }
+
+        /* ── SKILL TAGS ── */
+        .skill-tag {
+            display: inline-block;
+            background: #eff6ff;
+            color: var(--blue);
+            border-radius: 6px;
+            font-size: 0.72rem;
+            font-weight: 600;
+            padding: 2px 8px;
+            margin: 2px;
+            letter-spacing: 0.2px;
+        }
+        .skill-tag.matched { background: #d1fae5; color: #065f46; }
+        .skill-tag.missing { background: #f1f5f9; color: var(--text-3); }
+
+        /* ── SKILL SELECTOR ── */
+        .skill-selector label {
+            cursor: pointer; padding: 5px 13px;
+            border: 1px solid var(--border);
+            border-radius: 20px; font-size: 0.8rem;
+            font-weight: 500; color: var(--text-2);
+            display: inline-block; margin: 3px;
+            transition: all 0.15s; user-select: none;
+        }
+        .skill-selector label:hover { border-color: var(--blue); color: var(--blue); }
+        .skill-selector input[type=checkbox] { display: none; }
+        .skill-selector input[type=checkbox]:checked + label {
+            background: var(--blue); color: #fff; border-color: var(--blue);
+        }
+
+        /* ── STATUS BADGES ── */
+        .status-pill {
+            display: inline-flex; align-items: center; gap: 5px;
+            font-size: 0.75rem; font-weight: 600;
+            border-radius: 20px; padding: 3px 10px;
+            letter-spacing: 0.2px;
+        }
+        .s-applied    { background: #eff6ff; color: #1d4ed8; }
+        .s-shortlisted{ background: #fef3c7; color: #92400e; }
+        .s-interview  { background: #ecfdf5; color: #065f46; }
+        .s-selected   { background: #d1fae5; color: #065f46; }
+        .s-rejected   { background: #fee2e2; color: #991b1b; }
+        .s-pending    { background: #fef3c7; color: #92400e; }
+        .s-approved   { background: #d1fae5; color: #065f46; }
+        .s-closed     { background: #f1f5f9; color: #64748b; }
+
+        /* ── FORMS ── */
+        .form-label { font-size: 0.82rem; font-weight: 600; color: var(--text-2); margin-bottom: 5px; }
+        .form-control, .form-select {
+            border: 1px solid var(--border); border-radius: 8px;
+            font-size: 0.88rem; padding: 8px 12px; color: var(--text);
+            background: var(--surface); transition: border-color 0.15s, box-shadow 0.15s;
+        }
+        .form-control:focus, .form-select:focus {
+            border-color: var(--blue);
+            box-shadow: 0 0 0 3px rgba(29,78,216,0.1);
+            outline: none;
+        }
+        .form-text { font-size: 0.75rem; color: var(--text-3); margin-top: 4px; }
+
+        /* ── BUTTONS ── */
+        .btn { border-radius: 8px; font-weight: 600; font-size: 0.85rem; transition: all 0.15s; }
+        .btn-primary { background: var(--blue); border: none; color: #fff; }
+        .btn-primary:hover { background: #1e40af; color: #fff; }
+        .btn-outline-primary { border: 1px solid var(--blue); color: var(--blue); background: transparent; }
+        .btn-outline-primary:hover { background: var(--blue); color: #fff; }
+        .btn-sm { font-size: 0.78rem; padding: 4px 12px; }
+        .btn-xs { font-size: 0.72rem; padding: 3px 8px; border-radius: 6px; }
+
+        /* ── TABLE ── */
+        .table { border-collapse: separate; border-spacing: 0; }
+        .table thead th {
+            font-size: 0.72rem; font-weight: 700; color: var(--text-3);
+            text-transform: uppercase; letter-spacing: 0.8px;
+            background: var(--surface-2); padding: 10px 16px;
+            border-bottom: 1px solid var(--border); border-top: none;
+        }
+        .table tbody td {
+            font-size: 0.87rem; padding: 12px 16px;
+            vertical-align: middle; border-bottom: 1px solid #f1f5f9;
+            color: var(--text);
+        }
+        .table tbody tr:hover td { background: #fafbff; }
+        .table tbody tr:last-child td { border-bottom: none; }
+
+        /* ── ALERTS ── */
+        .alert { border-radius: 10px; font-size: 0.87rem; border: none; }
+        .alert-success { background: #d1fae5; color: #065f46; }
+        .alert-danger  { background: #fee2e2; color: #991b1b; }
+        .alert-warning { background: #fef3c7; color: #92400e; }
+        .alert-info    { background: #e0f2fe; color: #075985; }
+
+        /* ── SEARCH BAR ── */
+        .search-wrap { position: relative; max-width: 380px; }
+        .search-wrap input { padding-left: 36px; }
+        .search-wrap::before {
+            content: '🔍';
+            position: absolute; left: 10px; top: 50%;
+            transform: translateY(-50%);
+            font-size: 0.85rem; z-index: 1;
+        }
+
+        /* ── EMPTY STATE ── */
+        .empty-state {
+            text-align: center; padding: 48px 24px;
+            color: var(--text-3);
+        }
+        .empty-state .icon { font-size: 2.5rem; margin-bottom: 12px; }
+        .empty-state p { font-size: 0.9rem; margin: 0; }
+
+        /* ── SECTION HEADER ── */
+        .section-header {
+            display: flex; align-items: center;
+            justify-content: space-between;
+            margin-bottom: 16px;
+        }
+        .section-title { font-size: 0.95rem; font-weight: 700; color: var(--text); }
+
+        /* ── FOOTER ── */
+        footer {
+            background: var(--surface); border-top: 1px solid var(--border);
+            text-align: center; padding: 14px;
+            font-size: 0.75rem; color: var(--text-3);
+        }
+
+        /* ── FLASH CONTAINER ── */
+        .flash-container { padding: 12px 36px 0; }
+    </style>
+</head>
+<body>
+
+<!-- TOPBAR -->
+<div class="topbar">
+    <a href="{{ url_for('index') }}" class="topbar-brand">Place<span>It</span></a>
+    <span class="topbar-college">Nexford Institute of Technology</span>
+    <div class="topbar-right">
+        {% if session.get('role') == 'student' %}
+            <a href="{{ url_for('student_notifications') }}" class="notif-btn">
+                🔔{% if notif_count > 0 %}<span class="notif-dot"></span>{% endif %}
+            </a>
+        {% endif %}
+        {% if session.get('role') %}
+            <span class="topbar-role">{{ session.get('role') }}</span>
+            <span class="topbar-user">{{ session.get('name') }}</span>
+            <a href="{{ url_for('logout') }}" class="btn-logout">Sign out</a>
+        {% else %}
+            <a href="{{ url_for('login') }}" class="btn btn-sm btn-primary">Sign in</a>
+        {% endif %}
+    </div>
+</div>
+
+<!-- FLASH MESSAGES -->
+{% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+        <div class="flash-container">
+            {% for cat, msg in messages %}
+                <div class="alert alert-{{ cat }} alert-dismissible fade show" role="alert">
+                    {{ msg }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            {% endfor %}
+        </div>
+    {% endif %}
+{% endwith %}
+
+{% block content %}{% endblock %}
+
+<footer>© 2024 PlaceIt · Nexford Institute of Technology Placement Cell</footer>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

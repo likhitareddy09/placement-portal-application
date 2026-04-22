@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}Home{% endblock %}
+{% block content %}
+<div style="background: var(--navy); min-height: calc(100vh - 56px); display:flex; align-items:center; position:relative; overflow:hidden;">
+    <!-- Background grid -->
+    <div style="position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,0.03) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,0.03) 1px,transparent 1px);background-size:48px 48px;"></div>
+    <!-- Glow -->
+    <div style="position:absolute;top:-100px;right:-100px;width:600px;height:600px;background:radial-gradient(circle,rgba(6,182,212,0.08) 0%,transparent 70%);"></div>
+
+    <div class="container" style="position:relative;z-index:1;padding:60px 24px;">
+        <div class="row align-items-center g-5">
+            <div class="col-lg-6">
+                <div style="display:inline-flex;align-items:center;gap:8px;background:rgba(6,182,212,0.1);border:1px solid rgba(6,182,212,0.25);border-radius:20px;padding:5px 14px;margin-bottom:24px;">
+                    <span style="width:6px;height:6px;background:var(--accent);border-radius:50%;display:inline-block;"></span>
+                    <span style="font-size:0.75rem;color:var(--accent);font-weight:600;letter-spacing:0.5px;">NEXFORD INSTITUTE OF TECHNOLOGY</span>
+                </div>
+                <h1 style="font-family:'DM Serif Display',serif;font-size:3.5rem;color:#fff;line-height:1.1;margin-bottom:20px;letter-spacing:-1px;">
+                    Your career<br>starts <span style="color:var(--accent);">here.</span>
+                </h1>
+                <p style="font-size:1.05rem;color:rgba(255,255,255,0.55);margin-bottom:36px;line-height:1.7;max-width:480px;">
+                    PlaceIt connects Nexford students with top companies through a smart, skill-matched placement system. Apply smarter. Get placed faster.
+                </p>
+                <div style="display:flex;gap:12px;flex-wrap:wrap;">
+                    <a href="{{ url_for('login') }}" class="btn btn-primary" style="padding:10px 28px;font-size:0.9rem;">Sign In</a>
+                    <a href="{{ url_for('register_student') }}" class="btn" style="padding:10px 28px;font-size:0.9rem;background:rgba(255,255,255,0.08);color:#fff;border:1px solid rgba(255,255,255,0.15);">Register as Student</a>
+                    <a href="{{ url_for('register_company') }}" class="btn" style="padding:10px 28px;font-size:0.9rem;color:rgba(255,255,255,0.5);border:1px solid rgba(255,255,255,0.08);">Register Company</a>
+                </div>
+                <p style="margin-top:20px;font-size:0.75rem;color:rgba(255,255,255,0.25);">Demo admin: <code style="color:rgba(255,255,255,0.4);">admin / admin123</code></p>
+            </div>
+            <div class="col-lg-6">
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
+                    <div style="background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);border-radius:16px;padding:24px;">
+                        <div style="font-size:1.8rem;margin-bottom:8px;">🎓</div>
+                        <div style="font-size:1.6rem;font-weight:700;color:#fff;">Students</div>
+                        <div style="font-size:0.8rem;color:rgba(255,255,255,0.4);margin-top:4px;">Apply & track status</div>
+                    </div>
+                    <div style="background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);border-radius:16px;padding:24px;">
+                        <div style="font-size:1.8rem;margin-bottom:8px;">🏢</div>
+                        <div style="font-size:1.6rem;font-weight:700;color:#fff;">Companies</div>
+                        <div style="font-size:0.8rem;color:rgba(255,255,255,0.4);margin-top:4px;">Post drives & hire</div>
+                    </div>
+                    <div style="background:rgba(6,182,212,0.08);border:1px solid rgba(6,182,212,0.2);border-radius:16px;padding:24px;">
+                        <div style="font-size:1.8rem;margin-bottom:8px;">🎯</div>
+                        <div style="font-size:1.6rem;font-weight:700;color:var(--accent);">Skill Match</div>
+                        <div style="font-size:0.8rem;color:rgba(255,255,255,0.4);margin-top:4px;">AI-powered matching</div>
+                    </div>
+                    <div style="background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);border-radius:16px;padding:24px;">
+                        <div style="font-size:1.8rem;margin-bottom:8px;">⚡</div>
+                        <div style="font-size:1.6rem;font-weight:700;color:#fff;">Real-time</div>
+                        <div style="font-size:0.8rem;color:rgba(255,255,255,0.4);margin-top:4px;">Status updates</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

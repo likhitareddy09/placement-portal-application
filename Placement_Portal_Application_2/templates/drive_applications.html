@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% block title %}Applicants{% endblock %}
+{% block content %}
+<div class="app-layout">
+    <aside class="sidebar">
+        <div class="sidebar-label">Company</div>
+        <div class="sidebar-section">
+            <a href="{{ url_for('company_dashboard') }}" class="sidebar-link"><span class="icon">📊</span> Dashboard</a>
+            <a href="{{ url_for('create_drive') }}" class="sidebar-link"><span class="icon">➕</span> New Drive</a>
+        </div>
+    </aside>
+    <main class="main-content">
+        <a href="{{ url_for('company_dashboard') }}" style="font-size:0.82rem;color:var(--text-3);text-decoration:none;">← Back to Dashboard</a>
+        <div class="page-title" style="margin-top:8px;">{{ drive.job_title }}</div>
+        <div style="display:flex;gap:16px;flex-wrap:wrap;margin-bottom:28px;">
+            <span style="font-size:0.85rem;color:var(--text-2);">📍 {{ drive.location or 'Remote' }}</span>
+            <span style="font-size:0.85rem;color:var(--text-2);">💰 {{ drive.ctc or 'Not specified' }}</span>
+            <span style="font-size:0.85rem;color:var(--text-2);">📅 Deadline: {{ drive.deadline }}</span>
+        </div>
+        {% if apps %}
+        <div class="card" style="overflow:hidden;">
+            <div class="table-responsive">
+                <table class="table mb-0">
+                    <thead><tr><th>Student</th><th>Branch / CGPA</th><th>Skills</th><th>Match</th><th>Resume</th><th>Applied</th><th>Status</th><th>Update</th></tr></thead>
+                    <tbody>
+                    {% for a, match in apps %}
+                    <tr>
+                        <td>
+                            <div style="font-weight:600;">{{ a.name }}</div>
+                            <div style="font-size:0.75rem;color:var(--text-3);">{{ a.email }}</div>
+                        </td>
+                        <td>
+                            <div>{{ a.branch }}</div>
+                            <div style="font-size:0.75rem;color:var(--text-3);">CGPA {{ a.cgpa or '—' }}</div>
+                        </td>
+                        <td>{% if a.skills %}{% for sk in a.skills.split(',')[:3] %}<span class="skill-tag">{{ sk }}</span>{% endfor %}{% else %}—{% endif %}</td>
+                        <td>
+                            {% if match >= 70 %}<span class="match-badge match-high">{{ match }}%</span>
+                            {% elif match >= 40 %}<span class="match-badge match-mid">{{ match }}%</span>
+                            {% else %}<span class="match-badge match-low">{{ match }}%</span>{% endif %}
+                        </td>
+                        <td>
+                            {% if a.resume_filename %}<a href="{{ url_for('static', filename='uploads/' + a.resume_filename) }}" target="_blank" class="btn btn-xs" style="background:#eff6ff;color:#1d4ed8;border:none;">📄 File</a>{% endif %}
+                            {% if a.resume_link %}<a href="{{ a.resume_link }}" target="_blank" class="btn btn-xs" style="background:#f0fdf4;color:#166534;border:none;">🔗 Link</a>{% endif %}
+                            {% if not a.resume_filename and not a.resume_link %}<span style="color:var(--text-3);">—</span>{% endif %}
+                        </td>
+                        <td>{{ a.applied_date }}</td>
+                        <td>
+                            {% if a.status == 'applied' %}<span class="status-pill s-applied">Applied</span>
+                            {% elif a.status == 'shortlisted' %}<span class="status-pill s-shortlisted">Shortlisted</span>
+                            {% elif a.status == 'interview' %}<span class="status-pill s-interview">Interview</span>
+                            {% elif a.status == 'selected' %}<span class="status-pill s-selected">Selected</span>
+                            {% elif a.status == 'rejected' %}<span class="status-pill s-rejected">Rejected</span>{% endif %}
+                        </td>
+                        <td>
+                            <form method="POST" action="{{ url_for('update_application_status', aid=a.id) }}">
+                                <select name="status" class="form-select form-select-sm" style="width:120px;font-size:0.78rem;" onchange="this.form.submit()">
+                                    <option value="applied" {% if a.status=='applied' %}selected{% endif %}>Applied</option>
+                                    <option value="shortlisted" {% if a.status=='shortlisted' %}selected{% endif %}>Shortlisted</option>
+                                    <option value="interview" {% if a.status=='interview' %}selected{% endif %}>Interview</option>
+                                    <option value="selected" {% if a.status=='selected' %}selected{% endif %}>Selected</option>
+                                    <option value="rejected" {% if a.status=='rejected' %}selected{% endif %}>Rejected</option>
+                                </select>
+                            </form>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        {% else %}
+        <div class="card"><div class="empty-state"><div class="icon">👥</div><p>No applications yet for this drive.</p></div></div>
+        {% endif %}
+    </main>
+</div>
+{% endblock %}
